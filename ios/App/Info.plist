@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+  <key>CFBundleDisplayName</key><string>$(BB_DISPLAY_NAME)</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+  <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+  <key>BBAppGroup</key><string>$(BB_APP_GROUP)</string>
+  <key>BBApiOrigin</key><string>$(BB_API_ORIGIN)</string>
+  <key>ITSAppUsesNonExemptEncryption</key><false/>
+  <key>NSCameraUsageDescription</key><string>Beebeeb 2FA uses the camera to scan the QR code of a service or of a device you sign in. The picture is read on this iPhone and not kept.</string>
+  <key>NSFaceIDUsageDescription</key><string>Face ID opens Beebeeb 2FA and is asked before a setup key is shown. Your face data stays with iOS.</string>
+  <key>LSRequiresIPhoneOS</key><true/>
+  <key>CFBundleURLTypes</key>
+  <array><dict>
+    <key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER).otpauth</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>CFBundleURLSchemes</key><array><string>otpauth</string><string>otpauth-migration</string></array>
+  </dict></array>
+  <key>UTExportedTypeDeclarations</key>
+  <array><dict>
+    <key>UTTypeIdentifier</key><string>io.beebeeb.twofa.backup</string>
+    <key>UTTypeDescription</key><string>Beebeeb 2FA backup</string>
+    <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+    <key>UTTypeTagSpecification</key>
+    <dict><key>public.filename-extension</key><array><string>bb2fa</string></array></dict>
+  </dict></array>
+  <key>UILaunchScreen</key><dict/>
+  <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+</dict>
+</plist>

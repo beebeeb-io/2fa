@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adding a code: the scanner, pictures, a setup key, and checking it before it is saved. -->
+<resources>
+    <!-- Scanner -->
+    <string name="add_scan_point">Point at the QR code of the service</string>
+    <string name="add_scan_export">Scan the QR codes</string>
+    <string name="add_scan_parts">%1$d of %2$d scanned. Show the next QR code.</string>
+    <string name="add_scan_new_export">This is a new export. Scan all its QR codes.</string>
+    <string name="add_from_picture">From a picture</string>
+    <string name="add_from_pictures">From pictures</string>
+    <string name="add_enter_key">Enter a setup key</string>
+    <string name="add_close">Close</string>
+    <string name="add_torch">Flashlight</string>
+    <string name="add_camera_picture">Camera picture</string>
+
+    <!-- In the place of the camera picture -->
+    <string name="add_camera_title">Beebeeb 2FA needs the camera to scan</string>
+    <string name="add_camera_text">The picture is read on this phone and not kept.</string>
+    <string name="add_camera_allow">Allow the camera</string>
+    <string name="add_camera_settings">Open Settings</string>
+    <string name="add_camera_none_title">No camera found</string>
+    <string name="add_camera_none_text">You can choose a picture instead.</string>
+    <string name="add_camera_busy_title">The camera isn\'t available now</string>
+    <string name="add_camera_busy_text">Another app may be using it, or it is turned off on this phone.</string>
+
+    <!-- What is in a QR code or a picture -->
+    <string name="add_picture_reading">Reading the picture…</string>
+    <string name="add_picture_none_title">No QR code found</string>
+    <string name="add_picture_none_text">Choose a sharper picture, or enter the setup key.</string>
+    <string name="add_picture_some">No QR code found in %1$d of the pictures.</string>
+    <string name="add_qr_other">This QR code is not for two-factor codes.</string>
+    <string name="add_qr_unsupported">This service uses a kind of code we can\'t make.</string>
+    <string name="add_qr_damaged">The setup key in this QR code is damaged.</string>
+    <string name="add_qr_newer">This export comes from a newer Google Authenticator.</string>
+    <string name="add_qr_newer_text">Update Beebeeb 2FA and try again.</string>
+    <string name="add_ok">OK</string>
+
+    <!-- Check and save -->
+    <string name="add_check_title">Check and save</string>
+    <string name="add_check_link">Another app wants to add this code.</string>
+    <string name="add_service">Service</string>
+    <string name="add_account">Account</string>
+    <string name="add_check_hint">Save this code first. Then enter it at the service.</string>
+    <string name="add_check_counter">Save it first, then tap it in the list for the first code.</string>
+    <string name="add_save_code">Save code</string>
+    <string name="add_not_saved_full">Not saved. This phone may be full.</string>
+    <string name="add_not_saved_many">Not saved. 5,000 codes is the most.</string>
+
+    <!-- Leaving without saving -->
+    <string name="add_unsaved_title">This code isn\'t saved</string>
+    <string name="add_unsaved_text">If the service already uses it, you need it to sign in.</string>
+    <string name="add_unsaved_drop">Don\'t save</string>
+
+    <!-- Already here -->
+    <string name="add_known_title">You already have this code</string>
+    <string name="add_known_trash_title">This code is in the Trash</string>
+    <string name="add_known_anyway">Add anyway</string>
+    <string name="add_known_open">Open it</string>
+    <string name="add_known_restore">Put it back</string>
+
+    <!-- A setup key by hand -->
+    <string name="add_key">Setup key</string>
+    <string name="add_key_wrong">This is not a setup key. It has only the letters A to Z and the digits 2 to 7.</string>
+    <string name="add_advanced">Advanced</string>
+    <string name="add_advanced_hint">Leave this as it is unless the service says otherwise.</string>
+    <string name="add_kind">Kind</string>
+    <string name="add_kind_time">Time-based</string>
+    <string name="add_kind_counter">Counter-based</string>
+    <string name="add_algorithm">Algorithm</string>
+    <string name="add_digits">Digits</string>
+    <string name="add_period">Period in seconds</string>
+    <string name="add_period_wrong">Fill in a number from 1 to 86400.</string>
+    <string name="add_counter">Counter</string>
+    <string name="add_counter_wrong">Fill in a whole number.</string>
+</resources>

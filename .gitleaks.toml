@@ -1,0 +1,7 @@
+title = "Beebeeb 2FA gitleaks config"
+
+[extend]
+useDefault = true
+
+# No allowlist yet. For a false positive or a test fixture, add its path here (a regex that ends in $), never a
+# regex on content, so that a new secret in any other file is still reported.

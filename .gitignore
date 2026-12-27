@@ -1,0 +1,33 @@
+# Build output
+target/
+build/
+.gradle/
+.kotlin/
+local.properties
+DerivedData*/
+ios/*.xcodeproj/
+ios/Generated/
+captures/
+*.apk
+*.aab
+*.ipa
+
+# Private material never goes in the public tree.
+.claude/
+**/evidence/
+private/
+*.p8
+*.p12
+*.pem
+*.key
+*.jks
+*.keystore
+keystore.properties
+*.mobileprovision
+*.provisionprofile
+.env*
+!.env.example
+
+.DS_Store
+.idea/
+*.iml

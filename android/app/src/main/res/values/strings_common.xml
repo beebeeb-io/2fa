@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What more than one screen says, the messages of AppModel, and what Android itself shows of this app. -->
+<resources>
+    <string name="common_tile">2FA codes</string>
+    <string name="common_welcome">Your codes, encrypted on this phone.</string>
+
+    <string name="common_tab_codes">Codes</string>
+    <string name="common_tab_settings">Settings</string>
+    <string name="common_add">Add a code</string>
+
+    <string name="common_cancel">Cancel</string>
+    <string name="common_continue">Continue</string>
+    <string name="common_no_screen_lock">This phone has no screen lock, so the app can\'t check that it\'s you.</string>
+    <string name="common_done">Done</string>
+    <string name="common_save">Save</string>
+    <string name="common_edit">Edit</string>
+    <string name="common_undo">Undo</string>
+    <string name="common_try_again">Try again</string>
+    <string name="common_failed">Something went wrong. Nothing was changed. Try again.</string>
+    <string name="common_newer">This was saved by a newer version of the app. Update Beebeeb 2FA and try again.</string>
+    <string name="common_code_gone">This code is no longer here.</string>
+    <string name="common_group_gone">This group is no longer here.</string>
+    <string name="common_offline">You\'re offline. Check your connection and try again.</string>
+
+    <!-- The code row -->
+    <string name="common_copied_short">Copied</string>
+    <string name="common_next">Next %1$s</string>
+    <string name="common_tap_for_code">Tap for a new code</string>
+    <string name="common_used_code">Used code %1$d</string>
+    <string name="common_new_code">New code</string>
+    <string name="common_more_for">More for %1$s</string>
+    <string name="common_code_hidden">Code hidden</string>
+    <!-- TalkBack: the digits one by one -->
+    <string name="common_code_spoken">Code %1$s</string>
+    <plurals name="common_seconds_left">
+        <item quantity="one">%1$d second left</item>
+        <item quantity="other">%1$d seconds left</item>
+    </plurals>
+
+    <!-- Messages -->
+    <string name="common_copied">Copied. The clipboard is emptied in 30 seconds.</string>
+    <plurals name="common_copied_next">
+        <item quantity="one">Copied the next code, valid in %1$d second.</item>
+        <item quantity="other">Copied the next code, valid in %1$d seconds.</item>
+    </plurals>
+    <string name="common_code_added">Code added</string>
+    <string name="common_link_unsupported">This service uses a kind of code we can\'t make.</string>
+    <string name="common_link_damaged">The setup key is damaged.</string>
+    <string name="common_link_close_title">Close what is open now?</string>
+    <string name="common_link_close_text">Anything you haven\'t saved there is lost.</string>
+    <plurals name="common_trashed">
+        <item quantity="one">Moved to Trash</item>
+        <item quantity="other">%1$d codes moved to Trash</item>
+    </plurals>
+
+    <!-- The notification of Android while the clipboard waits to be emptied. Android 13 and later show it only with permission, which the app never asks. -->
+    <string name="common_clipboard_channel">Emptying the clipboard</string>
+    <string name="common_clipboard_text">The copied code leaves the clipboard in a moment.</string>
+</resources>

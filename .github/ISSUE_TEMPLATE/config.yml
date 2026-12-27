@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/beebeeb-io/2fa/blob/main/SECURITY.md
+    about: Email security@beebeeb.io. Do not open a public issue.

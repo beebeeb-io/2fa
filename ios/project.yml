@@ -1,0 +1,159 @@
+name: BeebeebTwoFactor
+options:
+  bundleIdPrefix: io.beebeeb
+  deploymentTarget:
+    iOS: "26.2"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Variant: `prod` (the App Store app) or `test` (installs beside it: own bundle ids, app group and keychain group).
+    # Pick on the command line: xcodebuild ... TWOFA_VARIANT=test. Every id below is looked up by $(TWOFA_VARIANT).
+    TWOFA_VARIANT: prod
+    BB_APP_ID_prod: io.beebeeb.twofa
+    BB_APP_ID_test: io.beebeeb.twofa.test
+    BB_APP_GROUP_prod: group.io.beebeeb.twofa
+    BB_APP_GROUP_test: group.io.beebeeb.twofa.test
+    BB_DISPLAY_NAME_prod: 2FA
+    BB_DISPLAY_NAME_test: 2FA Test
+    BB_ENT_SUFFIX_prod: ""
+    BB_ENT_SUFFIX_test: "-Test"
+    BB_APP_ID: $(BB_APP_ID_$(TWOFA_VARIANT))
+    BB_APP_GROUP: $(BB_APP_GROUP_$(TWOFA_VARIANT))
+    BB_DISPLAY_NAME: $(BB_DISPLAY_NAME_$(TWOFA_VARIANT))
+    BB_ENT_SUFFIX: $(BB_ENT_SUFFIX_$(TWOFA_VARIANT))
+    # Plain http to a server on your own machine is allowed in Debug and in the test variant only.
+    # The Info.plists carry no ATS key; the post-build script of each target adds it when this is YES.
+    BB_LOCAL_NETWORKING_prod: "NO"
+    BB_LOCAL_NETWORKING_test: "YES"
+    BB_LOCAL_NETWORKING: $(BB_LOCAL_NETWORKING_$(TWOFA_VARIANT))
+    # Scheme and host of the server (Info.plist BBApiOrigin). Only prod Release points at production.
+    # Override on the command line: xcodebuild ... BB_API_ORIGIN=https://<your test server>. Plain http works for localhost only.
+    BB_API_ORIGIN_prod: "https://api.beebeeb.io"
+    BB_API_ORIGIN_test: "http://localhost:3001"
+    BB_API_ORIGIN: $(BB_API_ORIGIN_$(TWOFA_VARIANT))
+    DEVELOPMENT_TEAM: R8352WDJJR
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: "NO"
+    SWIFT_EMIT_LOC_STRINGS: "YES"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+  configs:
+    Debug:
+      BB_LOCAL_NETWORKING: "YES"
+      BB_API_ORIGIN: "http://localhost:3001"
+packages:
+  # Made by ../scripts/build-apple.sh.
+  BeebeebCore:
+    path: ../build/core
+  BeebeebAccountKit:
+    path: ../../apple-kit
+targets:
+  # iPhone only. TARGETED_DEVICE_FAMILY stands at each target: XcodeGen sets "1,2" there, which wins over the project.
+  BeebeebTwoFactor:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["*.entitlements", Info.plist]
+      - path: Shared
+    dependencies:
+      - package: BeebeebCore
+      - package: BeebeebAccountKit
+        product: BeebeebAccountKit
+      - package: BeebeebAccountKit
+        product: BeebeebUIKit
+      - target: AutoFill
+        embed: true
+      - target: Widget
+        embed: true
+    postBuildScripts:
+      - &ats
+        name: Local networking (Debug and test variant only)
+        basedOnDependencyAnalysis: false
+        inputFiles: ["$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)"]
+        script: |
+          set -e
+          P="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          /usr/libexec/PlistBuddy -c 'Delete :NSAppTransportSecurity' "$P" >/dev/null 2>&1 || true
+          if [ "$BB_LOCAL_NETWORKING" = YES ]; then
+            /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity dict' -c 'Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true' "$P"
+          fi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BB_APP_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_NAME: Beebeeb 2FA
+        PRODUCT_MODULE_NAME: BeebeebTwoFactor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/BeebeebTwoFactor$(BB_ENT_SUFFIX).entitlements
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+  AutoFill:
+    type: app-extension
+    platform: iOS
+    # Fills codes in other apps and on websites. Reads the same vault as the app, through the app group and the shared keychain group.
+    sources:
+      - path: AutoFill
+        excludes: ["*.entitlements", Info.plist]
+      - path: Shared
+      - path: App/Kit
+      - path: App/Account/AccountGate.swift
+      - path: App/Assets.xcassets
+      - path: App/Localizable.xcstrings
+    dependencies:
+      - package: BeebeebCore
+      - package: BeebeebAccountKit
+        product: BeebeebAccountKit
+      - package: BeebeebAccountKit
+        product: BeebeebUIKit
+    postBuildScripts:
+      - *ats
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BB_APP_ID).autofill
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_NAME: AutoFill
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: AutoFill/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AutoFill/AutoFill$(BB_ENT_SUFFIX).entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_EXTENSION
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+  Widget:
+    type: app-extension
+    platform: iOS
+    # Shows one code for the rest of its period, after the app asked who is holding the phone.
+    sources:
+      - path: Widget
+        excludes: ["*.entitlements", Info.plist]
+      - path: Shared
+      - path: App/Kit
+        # The buttons come from the shared kit, which the widget does not have.
+        excludes: [Buttons.swift]
+      - path: App/Assets.xcassets
+      - path: App/Localizable.xcstrings
+    dependencies:
+      - package: BeebeebCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BB_APP_ID).widget
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_NAME: Widget
+        INFOPLIST_FILE: Widget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Widget/Widget$(BB_ENT_SUFFIX).entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APP_EXTENSION
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+schemes:
+  BeebeebTwoFactor:
+    build:
+      targets:
+        BeebeebTwoFactor: all
+    run:
+      config: Debug
+    archive:
+      config: Release

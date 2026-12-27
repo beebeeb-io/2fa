@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of codes, its menu, arranging, search, the ways to add, and a vault that can't be opened. -->
+<resources>
+    <string name="codes_search">Search</string>
+    <string name="codes_all">All</string>
+    <string name="codes_favorites">Favorites</string>
+    <string name="codes_hint_hidden">Tap a row to show and copy its code.</string>
+
+    <!-- The codes the person keeps in Beebeeb Pass -->
+    <string name="codes_from_pass">From Pass</string>
+    <string name="codes_from_pass_text">You change these codes in Beebeeb Pass.</string>
+
+    <!-- The menu in the bar -->
+    <string name="codes_order">Order</string>
+    <string name="codes_order_own">Own order</string>
+    <string name="codes_order_name">By name</string>
+    <string name="codes_groups">Groups</string>
+    <string name="codes_hide">Hide codes</string>
+
+    <!-- Nothing to show -->
+    <string name="codes_empty_title">No codes yet</string>
+    <string name="codes_empty_getting">Getting your codes…</string>
+    <string name="codes_empty_text">Scan the QR code a service shows when you turn on two-factor authentication.</string>
+    <string name="codes_empty_sign_in">Sign in to get your codes from your other phone</string>
+    <string name="codes_group_empty">No codes in %1$s</string>
+    <string name="codes_group_add">Add codes</string>
+
+    <!-- The ways to add -->
+    <string name="codes_add_title">Add</string>
+    <string name="codes_add_scan">Scan a QR code</string>
+    <string name="codes_add_picture">From a picture</string>
+    <string name="codes_add_key">Enter a setup key</string>
+    <string name="codes_add_import">Import from another app</string>
+    <string name="codes_add_import_sub">Google Authenticator, Aegis, 2FAS and more</string>
+    <string name="codes_add_restore">Restore a backup file</string>
+    <string name="codes_add_restore_sub">Made with Beebeeb 2FA</string>
+
+    <!-- The menu of one code, and what can be done with several -->
+    <string name="codes_menu_copy">Copy code</string>
+    <string name="codes_menu_favorite">Add to favorites</string>
+    <string name="codes_menu_unfavorite">Remove from favorites</string>
+    <string name="codes_menu_group">Move to group</string>
+    <string name="codes_menu_details">Details</string>
+    <string name="codes_menu_trash">Move to Trash</string>
+    <string name="codes_move_up">Move up</string>
+    <string name="codes_move_down">Move down</string>
+
+    <!-- Search -->
+    <string name="codes_copied_last">Copied last</string>
+    <string name="codes_nothing_title">No results for “%1$s”</string>
+    <string name="codes_nothing_text">Check the spelling, or look in the Trash.</string>
+
+    <!-- Banners -->
+    <string name="codes_banner_backup">Your codes are only on this phone. Make a backup file, or turn on sync.</string>
+    <string name="codes_banner_backup_action">Back up</string>
+    <string name="codes_banner_own">The code for your Beebeeb account is only in here. If you lose this phone, you need your master key (12 words) to get in. Make a backup file you can reach without this phone.</string>
+    <string name="codes_make_backup">Make a backup file</string>
+    <string name="codes_banner_signed_out">Sync is paused: sign in again.</string>
+    <string name="codes_banner_sign_in">Sign in</string>
+    <string name="codes_banner_limit">Your account holds 5,000 codes, the most it can. Empty the Trash to sync new ones.</string>
+    <string name="codes_banner_limit_action">Trash</string>
+    <string name="codes_banner_emptied">Your codes were removed from your account</string>
+    <string name="codes_banner_key">The codes on your account can\'t be opened here</string>
+    <string name="codes_banner_open">Open</string>
+
+    <!-- The vault can't be opened -->
+    <string name="codes_closed_key_title">Your codes can\'t be opened on this phone</string>
+    <string name="codes_closed_key_text">This phone has lost the key that opens them. Your backup file or your account can bring them back.</string>
+    <string name="codes_closed_damaged">The file with your codes is damaged</string>
+    <string name="codes_closed_newer_title">Update Beebeeb 2FA</string>
+    <string name="codes_closed_newer_text">Your codes were saved by a newer version of the app.</string>
+    <string name="codes_closed_trouble_title">Your codes can\'t be read right now</string>
+    <string name="codes_closed_trouble_text">They are still on this phone.</string>
+    <string name="codes_closed_sign_in">Sign in to sync</string>
+    <string name="codes_closed_empty">Start empty</string>
+    <string name="codes_closed_empty_title">Start empty?</string>
+    <string name="codes_closed_empty_text">The unreadable file is removed from this phone. Codes on your account and in backup files stay.</string>
+</resources>

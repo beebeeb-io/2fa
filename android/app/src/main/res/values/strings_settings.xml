@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_sign_in">Sign in</string>
+    <string name="settings_sign_in_text">Your codes on your other phone too</string>
+    <string name="settings_sync">Sync</string>
+    <string name="settings_new_device">Sign in a new device</string>
+    <string name="settings_safety">Safety</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_none">No backup file yet</string>
+    <string name="settings_codes">Codes</string>
+    <string name="settings_groups">Groups</string>
+    <string name="settings_trash">Trash</string>
+    <string name="settings_about">About</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_paused">Paused</string>
+    <string name="settings_on_since">On, %1$s</string>
+
+    <!-- When something happened: "On, just now", "Last synced: today, 14:20" -->
+    <string name="settings_just_now">just now</string>
+    <string name="settings_today">today, %1$s</string>
+    <string name="settings_yesterday">yesterday, %1$s</string>
+
+    <!-- How codes are shown -->
+    <string name="settings_hide_codes">Hide codes until tapped</string>
+    <string name="settings_show_next">Show the next code</string>
+    <string name="settings_copy_next">Copy the next code in the last seconds</string>
+    <string name="settings_order">Order</string>
+    <string name="settings_order_own">Own order</string>
+    <string name="settings_order_name">By name</string>
+    <string name="settings_clipboard">Empty the clipboard: after 30 seconds</string>
+
+    <!-- Trash -->
+    <string name="settings_trash_text">Codes stay here for 30 days.</string>
+    <string name="settings_trash_empty">The Trash is empty</string>
+    <string name="settings_trash_empty_all">Empty</string>
+    <string name="settings_restore">Restore</string>
+    <string name="settings_delete_forever">Delete forever</string>
+    <string name="settings_less_than_a_day">Less than a day left</string>
+    <plurals name="settings_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <string name="settings_delete_one">Delete “%1$s” forever?</string>
+    <string name="settings_delete_one_text">Without this code you may not get into %1$s. Turn off two-factor authentication there first, or keep its backup codes.</string>
+    <plurals name="settings_delete_count">
+        <item quantity="one">Delete %1$d code forever?</item>
+        <item quantity="other">Delete %1$d codes forever?</item>
+    </plurals>
+    <!-- %1$s: two or three names, "Wiki and Tax office" -->
+    <string name="settings_delete_few_text">Without these codes you may not get into %1$s. Turn off two-factor authentication there first, or keep their backup codes.</string>
+    <string name="settings_delete_many_text">Without these codes you may not get into those services. Turn off two-factor authentication there first, or keep their backup codes.</string>
+    <string name="settings_delete">Delete</string>
+    <!-- What Android says when it asks for the fingerprint or the screen lock -->
+    <string name="settings_delete_proof">Delete codes forever</string>
+
+    <!-- About -->
+    <string name="settings_app_name" translatable="false">Beebeeb 2FA</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_source_code">Source code</string>
+    <string name="settings_security">Security</string>
+    <string name="settings_licenses">Licenses</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_terms">Terms</string>
+    <string name="settings_made_in">Made in Europe by Initlabs B.V.</string>
+    <string name="settings_no_browser">There is no browser on this phone to open this page.</string>
+    <string name="settings_made_with">Made with</string>
+    <string name="settings_made_with_text">The source code of core names every part it is built from.</string>
+    <string name="settings_licenses_core">In core</string>
+
+    <!-- Help -->
+    <string name="settings_help_accepted">A code isn\'t accepted</string>
+    <string name="settings_help_accepted_clock">A code depends on the time on your phone. When the clock is wrong, a service doesn\'t accept the code.</string>
+    <string name="settings_help_accepted_automatic">Set the time to automatic in the settings of your phone, under Date and time. Then try the next code.</string>
+    <string name="settings_help_accepted_fresh_head">Use a fresh code</string>
+    <string name="settings_help_accepted_fresh">A code works for a short time, usually 30 seconds. When little time is left, wait for the next one. Most services accept a code only once.</string>
+    <string name="settings_help_accepted_account_head">Check the account</string>
+    <string name="settings_help_accepted_account">With two accounts at one service, look at the name under the service. If you set up two-factor authentication there again, the service gave you a new setup key and the old code no longer works. Add the new one and delete the old one.</string>
+    <string name="settings_help_accepted_counter_head">Counter codes</string>
+    <string name="settings_help_accepted_counter">A few services use a counter instead of the time. Tap the refresh icon for the next code. After many codes that were never used, the service may need to set the counter again.</string>
+    <string name="settings_help_accepted_else_head">Still no luck</string>
+    <string name="settings_help_accepted_else">Sign in with one of the backup codes the service gave you, or ask the service for help. We can\'t reset the two-factor authentication of another service.</string>
+
+    <string name="settings_help_new">I have a new phone</string>
+    <string name="settings_help_new_text">There are two ways to bring your codes along. Keep the old phone until you have seen them on the new one.</string>
+    <string name="settings_help_new_sync_head">With sync</string>
+    <string name="settings_help_new_sync_old">On the old phone: open Settings, then Sync, and check that it is on and has just synced.</string>
+    <string name="settings_help_new_sync_new">On the new phone: install Beebeeb 2FA and sign in with the same Beebeeb account. Turn sync on when the app asks. Your codes come by themselves.</string>
+    <string name="settings_help_new_file_head">With a backup file</string>
+    <string name="settings_help_new_file_old">On the old phone: open Settings, then Backup, and make a backup file. Choose a password you will remember.</string>
+    <string name="settings_help_new_file_new">Send the file to the new phone. Install Beebeeb 2FA there, choose Restore a backup file, and enter the password.</string>
+    <string name="settings_help_new_copy_head">Copying your phone is not enough</string>
+    <string name="settings_help_new_copy">When Android copies your apps to a new phone or to a backup, your codes stay behind. That is on purpose: a copy of your phone can\'t show your codes to anyone.</string>
+    <string name="settings_help_new_after_head">Before you give the old phone away</string>
+    <string name="settings_help_new_after">Try a code of the new phone at its service. Then erase the old phone.</string>
+
+    <string name="settings_help_lost">I lost my phone</string>
+    <string name="settings_help_lost_sync_head">Sync was on</string>
+    <string name="settings_help_lost_sync">Install Beebeeb 2FA on another phone and sign in to your Beebeeb account. Your codes come back.</string>
+    <string name="settings_help_lost_words">Does your Beebeeb account ask for a code that was only on the lost phone? Then use your master key, the 12 words you wrote down.</string>
+    <string name="settings_help_lost_file_head">You have a backup file</string>
+    <string name="settings_help_lost_file">Install Beebeeb 2FA on another phone, choose Restore a backup file, and enter the password of the file. We can\'t reset that password.</string>
+    <string name="settings_help_lost_nothing_head">You have neither</string>
+    <string name="settings_help_lost_nothing">Then nobody can bring the codes back, and neither can we. Sign in to each service with the backup codes it gave you, or ask the service to help you.</string>
+    <string name="settings_help_lost_phone_head">Make the lost phone harmless</string>
+    <string name="settings_help_lost_phone">Lock or erase it from another device, with the service of Android or of its maker for finding a phone. Signing the phone out of your Beebeeb account stops sync, but the codes that are on it stay on it, behind the screen lock and App lock when they are on.</string>
+    <string name="settings_help_lost_opened">If somebody may have opened the phone, set up two-factor authentication again at your services, the most important ones first. That gives new setup keys, and the old codes stop working.</string>
+
+    <string name="settings_help_see">What Beebeeb can see</string>
+    <string name="settings_help_see_alone_head">Without an account</string>
+    <string name="settings_help_see_alone">Nothing. Your codes are made on your phone and stay there. The app doesn\'t tell us which services you use.</string>
+    <string name="settings_help_see_sync_head">With sync</string>
+    <string name="settings_help_see_record">Every code and every group is one record. Your phone encrypts it before it leaves, with a key we don\'t have. Per record our server sees four things: a random id, a revision number, a size and the time we stored it.</string>
+    <string name="settings_help_see_count">So we can count how many records you have, and see that they belong to this app. We can\'t see which service one is for, what your account there is called, which group it is in, or whether it is a code or a group. The size is rounded up, so it says little.</string>
+    <string name="settings_help_see_deleted">When a record is deleted for good, the encrypted text goes at once. Its id, revision and time stay for 30 days, so that your other phone hears of it.</string>
+    <string name="settings_help_see_account_head">Your Beebeeb account</string>
+    <string name="settings_help_see_account">To sign you in and keep the account safe we know more, such as your email address and the devices you signed in on. That is in our privacy policy.</string>
+    <string name="settings_help_see_file_head">Your backup file</string>
+    <string name="settings_help_see_file">We can\'t open it. You choose where it is kept, and it only opens with your password.</string>
+    <string name="settings_help_see_check_head">Check it yourself</string>
+    <string name="settings_help_see_check">The source code of this app is public. You find it under About.</string>
+
+    <!-- Sync -->
+    <string name="settings_sync_out_title">Your codes on your other phone</string>
+    <string name="settings_sync_out_text">Encrypted on this phone before they leave it. We can\'t read them.</string>
+    <string name="settings_sync_out_action">Sign in or create an account</string>
+    <string name="settings_sync_always">Codes always work without internet and without signing in.</string>
+    <string name="settings_sync_last">Last synced: %1$s</string>
+    <string name="settings_sync_never">Not synced yet</string>
+    <plurals name="settings_sync_codes">
+        <item quantity="one">%1$,d code</item>
+        <item quantity="other">%1$,d codes</item>
+    </plurals>
+    <string name="settings_sync_now">Sync now</string>
+    <string name="settings_sync_remove">Remove codes from my account</string>
+    <string name="settings_sync_paused">Sync is paused: sign in again.</string>
+    <string name="settings_sync_later">No internet. Codes work as always; changes sync later.</string>
+    <string name="settings_sync_not_open">Sync isn\'t open for your account yet. Your codes work as always.</string>
+    <string name="settings_sync_frozen">Your account is frozen. Your codes work as always, but changes don\'t sync until it is opened again.</string>
+    <string name="settings_sync_no_plan">Changes don\'t sync with your plan right now. Your codes stay on your account and on this phone.</string>
+    <string name="settings_sync_plan_action">See your plan</string>
+    <string name="settings_sync_limit">Your account holds 5,000 codes, the most it can. Empty the Trash to sync new ones.</string>
+    <string name="settings_sync_details">Details</string>
+
+    <string name="settings_sync_off_title">Turn sync off?</string>
+    <string name="settings_sync_off_text">The codes stay on this phone and on your account. New changes stay here.</string>
+    <string name="settings_sync_off_action">Turn off</string>
+    <string name="settings_sync_remove_title">Remove your codes from your account?</string>
+    <string name="settings_sync_remove_text">They stay on this phone. Your other phones ask what to do with theirs.</string>
+    <string name="settings_remove">Remove</string>
+    <plurals name="settings_sync_other_title">
+        <item quantity="one">Add %1$,d code to %2$s?</item>
+        <item quantity="other">Add these %1$,d codes to %2$s?</item>
+    </plurals>
+    <string name="settings_sync_other_text">They were synced with another account before. After this they are on both.</string>
+    <string name="settings_sync_other_action">Add them</string>
+    <string name="settings_sync_ask_title">Sync your codes with this account?</string>
+    <string name="settings_sync_ask_text">They are encrypted on this phone before they leave it.</string>
+    <string name="settings_sync_ask_text_empty">Codes that are on your account come to this phone. New ones are encrypted here before they leave it.</string>
+    <string name="settings_not_now">Not now</string>
+
+    <!-- The codes from Beebeeb Pass. How many there are is said with settings_sync_codes -->
+    <string name="settings_pass">Codes from Pass</string>
+    <string name="settings_pass_text">Codes you keep in Beebeeb Pass, to see and copy here. You change them in Pass.</string>
+    <string name="settings_pass_none">No codes</string>
+    <string name="settings_pass_not_read">Not read yet</string>
+
+    <!-- The account was emptied on another device -->
+    <string name="settings_emptied_title">Your codes were removed from your account</string>
+    <string name="settings_emptied_text">Someone who is signed in to your account did this on another device. They are still on this phone.</string>
+    <string name="settings_emptied_keep">Keep them on this phone</string>
+    <string name="settings_emptied_remove">Remove them here too</string>
+    <!-- The link has to be a part of the sentence, in the same words -->
+    <string name="settings_emptied_password">Wasn\'t it you? Change your password.</string>
+    <string name="settings_emptied_password_link">Change your password.</string>
+    <string name="settings_emptied_ask">Remove your codes from this phone?</string>
+    <string name="settings_emptied_ask_text">Without a backup file you can\'t get them back.</string>
+
+    <!-- The codes on the account don't open with the key of this phone -->
+    <string name="settings_key_title">The codes on your account can\'t be opened here</string>
+    <string name="settings_key_text">This phone has another key than the one they were locked with. Codes on your other phone keep working: make a backup file there first.</string>
+    <string name="settings_key_replace">Replace them with the codes on this phone</string>
+    <string name="settings_key_restore">Restore a backup file</string>
+    <string name="settings_key_ask">Codes that are not on this phone are lost for good.</string>
+    <string name="settings_key_ask_action">Replace</string>
+    <string name="settings_key_proof">Replace the codes on my account</string>
+
+    <!-- After signing out -->
+    <string name="settings_leave_title">Keep your codes on this phone?</string>
+    <string name="settings_leave_only_here">Your codes are only on this phone.</string>
+    <string name="settings_leave_off">Sync was off. Your account has your codes as they were at the last sync.</string>
+    <plurals name="settings_leave_off_waiting">
+        <item quantity="one">Sync was off. %1$d change is only on this phone.</item>
+        <item quantity="other">Sync was off. %1$d changes are only on this phone.</item>
+    </plurals>
+    <plurals name="settings_leave_waiting">
+        <item quantity="one">%1$d change is not on your account yet.</item>
+        <item quantity="other">%1$d changes are not on your account yet.</item>
+    </plurals>
+    <string name="settings_leave_keep">Keep them</string>
+    <string name="settings_leave_remove">Remove them from this phone</string>
+    <string name="settings_own_code_title">The code for your Beebeeb account is in here.</string>
+    <string name="settings_own_code_text">Without it you need your master key (12 words) to sign in again.</string>
+    <string name="settings_own_code_backup">Make a backup file</string>
+    <string name="settings_own_code_remove">Remove anyway</string>
+</resources>

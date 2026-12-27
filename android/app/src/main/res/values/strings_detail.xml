@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One code with its details, editing it, its setup key, and the groups. -->
+<resources>
+    <!-- Details -->
+    <string name="detail_copy_code">Copy code</string>
+    <string name="detail_group">Group</string>
+    <string name="detail_none">None</string>
+    <string name="detail_note">Note</string>
+    <string name="detail_favorite">Favorite</string>
+    <string name="detail_kind">Kind</string>
+    <!-- "Time-based, 30 seconds, SHA-1, 6 digits" -->
+    <plurals name="detail_kind_time">
+        <item quantity="one">Time-based, %1$d second, %2$s, %3$d digits</item>
+        <item quantity="other">Time-based, %1$d seconds, %2$s, %3$d digits</item>
+    </plurals>
+    <string name="detail_kind_counter">Counter-based, %1$s, %2$d digits</string>
+    <string name="detail_added">Added</string>
+    <string name="detail_show_key">Show setup key</string>
+    <string name="detail_show_key_proof">Show the setup key</string>
+    <string name="detail_to_trash">Move to Trash</string>
+
+    <!-- Changed on two phones at once -->
+    <string name="detail_changed">Your other phone changed this at the same moment.</string>
+    <string name="detail_service_was">Service was %1$s</string>
+    <string name="detail_account_was">Account was %1$s</string>
+    <string name="detail_note_was">Note was %1$s</string>
+    <string name="detail_service_was_empty">Service was empty</string>
+    <string name="detail_account_was_empty">Account was empty</string>
+    <string name="detail_note_was_empty">Note was empty</string>
+    <string name="detail_use_this">Use this</string>
+    <string name="detail_keep_current">Keep the current text</string>
+
+    <!-- Edit -->
+    <string name="detail_service">Service</string>
+    <string name="detail_account">Account</string>
+    <!-- TalkBack, for the field that opens the list of groups: "Group, Work" -->
+    <string name="detail_group_spoken">Group, %1$s</string>
+    <string name="detail_edit_key">Use a new code when the service gives a new key.</string>
+    <string name="detail_not_saved">Not saved. This phone may be full.</string>
+
+    <!-- Setup key -->
+    <string name="detail_key">Setup key</string>
+    <string name="detail_key_qr">QR code with the setup key</string>
+    <string name="detail_copy_key">Copy key</string>
+    <string name="detail_key_warning">Anyone who sees this can make your codes. Use it to put this code in another app.</string>
+
+    <!-- Groups -->
+    <string name="detail_move_to_group">Move to group</string>
+    <string name="detail_new_group">New group</string>
+    <string name="detail_rename">Rename</string>
+    <string name="detail_name">Name</string>
+    <string name="detail_group_exists">You already have a group with this name.</string>
+    <string name="detail_groups">Groups</string>
+    <plurals name="detail_codes">
+        <item quantity="one">%1$d code</item>
+        <item quantity="other">%1$d codes</item>
+    </plurals>
+    <string name="detail_no_groups">No groups yet</string>
+    <string name="detail_no_groups_text">Put codes for work and home apart.</string>
+    <string name="detail_move_up">Move up</string>
+    <string name="detail_move_down">Move down</string>
+    <string name="detail_delete">Delete</string>
+    <string name="detail_delete_group">Delete “%1$s”?</string>
+    <plurals name="detail_delete_group_text">
+        <item quantity="one">Its %1$d code stays, without a group.</item>
+        <item quantity="other">Its %1$d codes stay, without a group.</item>
+    </plurals>
+
+    <!-- Codes for a group -->
+    <string name="detail_add_codes">Add codes</string>
+    <plurals name="detail_add_count">
+        <item quantity="one">Add %1$d code</item>
+        <item quantity="other">Add %1$d codes</item>
+    </plurals>
+    <string name="detail_no_codes">No codes yet</string>
+    <string name="detail_all_in_group">All your codes are in this group</string>
+</resources>
