@@ -26,7 +26,8 @@
 - Imports from Google Authenticator, Aegis, 2FAS, Ente Auth, Raivo and plain `otpauth` links.
 - Saves an encrypted backup file, locked with a password you choose.
 - Keeps deleted codes in the Trash for 30 days.
-- Can sync between phones through a Beebeeb account, end-to-end encrypted. Sync is off until you turn it on.
+- Can sync between phones through a Beebeeb account, end-to-end encrypted. Sync is off until you turn it on, and it is not
+  open for every account yet.
 - Shows the one-time codes you keep in Beebeeb Pass, to see and copy.
 - iPhone: AutoFill for one-time codes, and a widget. Android: a quick settings tile.
 
@@ -49,8 +50,8 @@ talking to it, and when. The data is stored in Europe.
 
 **Codes from Pass.** While you are signed in and the switch "Codes from Pass" is on, the app also reads your Beebeeb Pass, with
 sync on or off. The items arrive encrypted and are opened on your phone. The app keeps only those with a one-time code, and of
-those only the name, the user name and the key of the code: no password, note or address. They are in the same encrypted
-file as your other codes, so they work without internet. You change them in Pass; here you see and copy them. They are not
+those only the name, the user name and the key of the code: no password, note or web address. An item without a user name
+keeps its email address instead. They are in the same encrypted file as your other codes, so they work without internet. You change them in Pass; here you see and copy them. They are not
 in sync, the backup file, AutoFill, the widget or the quick settings tile. Sign out or turn the switch off, and they are removed from
 this app. They stay in Pass. Not shown are a second code in an extra field, items that were shared with you one by one, and items
 in the archive or the Trash of Pass.
