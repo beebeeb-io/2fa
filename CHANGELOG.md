@@ -10,9 +10,6 @@ The iPhone app and the Android app are versioned on their own.
 ### Android 1.2.0
 - Codes you keep in Beebeeb Pass stand in the list, under “From Pass”.
 
-### iPhone 1.2.0
-- Codes you keep in Beebeeb Pass stand in the list, under “From Pass”.
-
 ### Android 1.1.0
 - A counter code stays on the screen for 2 minutes, and a tap copies the digits you see.
 - After signing out with sync off, the app says what your account still has.
@@ -22,7 +19,15 @@ The iPhone app and the Android app are versioned on their own.
 - On a phone without a screen lock, the question before a backup or a setup key says why it is asked.
 - Who had sync on signs in once more after this update. The codes stay on the phone.
 
+## iPhone 1.2.0 - 2026-12-29
+
+The first version in the App Store. It holds everything of 1.0.0 and 1.1.0 below.
+
+- Codes you keep in Beebeeb Pass stand in the list, under “From Pass”.
+
 ### iPhone 1.1.0
+Not in a store: people who test the apps had it.
+
 - A counter code stays on the screen for 2 minutes, and a tap copies the digits you see.
 - After signing out with sync off, the app says what your account still has.
 - Signing in on an empty phone says that your codes come to it.
@@ -33,7 +38,7 @@ The iPhone app and the Android app are versioned on their own.
 - The cover for the app switcher stays away while the account screens ask something.
 
 ### 1.0.0, both apps
-Passed one test on a simulated phone. In no store yet.
+Not in a store: people who test the apps had it.
 
 - Time-based and counter-based codes, with groups, favourites, search and a Trash of 30 days.
 - Adding a code by QR code, picture or setup key.

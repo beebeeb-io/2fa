@@ -12,9 +12,9 @@
 
 ---
 
-> **Not released yet.** Both apps are on their way to the App Store and Google Play. They passed one test on a simulated
-> phone, with version 1.0.0. There has been no outside security audit. Until the release, do not keep your only copy of a
-> code in it.
+> **The iPhone app is in the [App Store](https://apps.apple.com/app/id6851478813).** The Android app is in review at Google
+> Play. There has been no outside security audit. Keep the backup codes that each service gives you, or save an encrypted
+> backup file, so that a lost phone does not lock you out.
 >
 > You can read all of the code here, but not build the apps yet: the shared account packages `apple-kit` and `android-kit` are not public yet.
 
@@ -26,8 +26,8 @@
 - Imports from Google Authenticator, Aegis, 2FAS, Ente Auth, Raivo and plain `otpauth` links.
 - Saves an encrypted backup file, locked with a password you choose.
 - Keeps deleted codes in the Trash for 30 days.
-- Can sync between phones through a Beebeeb account, end-to-end encrypted. Sync is off until you turn it on, and it is not
-  open for every account yet.
+- Can sync between phones through a Beebeeb account, end-to-end encrypted. Sync is off until you turn it on, and it
+  comes with a Beebeeb plan.
 - Shows the one-time codes you keep in Beebeeb Pass, to see and copy.
 - iPhone: AutoFill for one-time codes, and a widget. Android: a quick settings tile.
 
