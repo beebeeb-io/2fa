@@ -19,6 +19,11 @@ The iPhone app and the Android app are versioned on their own.
 - On a phone without a screen lock, the question before a backup or a setup key says why it is asked.
 - Who had sync on signs in once more after this update. The codes stay on the phone.
 
+## iPhone 1.2.1 - 2026-12-30
+
+- “Continue as” asks for Face ID once.
+- The page Sync says that sync comes with a Beebeeb plan.
+
 ## iPhone 1.2.0 - 2026-12-29
 
 The first version in the App Store. It holds everything of 1.0.0 and 1.1.0 below.

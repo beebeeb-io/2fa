@@ -16,7 +16,8 @@
 > Play. There has been no outside security audit. Keep the backup codes that each service gives you, or save an encrypted
 > backup file, so that a lost phone does not lock you out.
 >
-> You can read all of the code here, but not build the apps yet: the shared account packages `apple-kit` and `android-kit` are not public yet.
+> The iPhone app can be built from this repository and [apple-kit](https://github.com/beebeeb-io/apple-kit), the shared account screens: see
+> [BUILD-APPLE.md](BUILD-APPLE.md). You can read all of the Android app here, but not build it yet: its shared package `android-kit` is not public yet.
 
 ## What it does
 

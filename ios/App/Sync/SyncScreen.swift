@@ -147,7 +147,7 @@ struct SyncScreen: View {
                 case .readOnly(reason: "account_frozen"):
                     notice("Your account is frozen. Your codes work as always, but changes don't sync until it is opened again.", id: "sync-frozen")
                 case .readOnly:
-                    notice("Changes don't sync with your plan right now. Your codes stay on your account and on this phone.",
+                    notice("Sync comes with a Beebeeb plan. Your codes work as always on this phone.",
                            action: "See your plan", id: "sync-no-plan") { app.open(.account(.plan)) }
                 case .limitReached:
                     notice("Your account holds 5,000 codes, the most it can. Empty the Trash to sync new ones.", orange: true, id: "sync-limit")

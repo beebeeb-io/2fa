@@ -2,7 +2,9 @@
 
 The app builds for the simulator with Xcode 27.3. Version 1.0.0 passed one test on a simulator.
 
-The account package (`apple-kit`) is not public yet: without access to it the app can't be built. The app calls it from one file, `ios/App/Account/AccountGate.swift`.
+The account screens come from [apple-kit](https://github.com/beebeeb-io/apple-kit), a package of its own. The app calls it from one file, `ios/App/Account/AccountGate.swift`.
+
+Version 1.2.1 in the App Store was built with that package just before it became public. `APPLE_KIT_REV` names its first public revision, which has a few repairs more. The app in the store gets them with its next version.
 
 ## What you need
 
@@ -11,7 +13,6 @@ The account package (`apple-kit`) is not public yet: without access to it the ap
 | Mac with Xcode | 26.2 or later, with the iOS 26.2 platform | `xcodebuild -version` |
 | Rust | through [rustup](https://rustup.rs); core picks its own version | `rustup --version` |
 | XcodeGen | 2.48 or later, `brew install xcodegen` | `xcodegen --version` |
-| Access to `beebeeb-io/apple-kit` on GitHub | | `git ls-remote https://github.com/beebeeb-io/apple-kit.git` |
 
 If `xcodebuild` says it needs Xcode: `sudo xcode-select -s /Applications/Xcode.app`.
 
@@ -40,7 +41,7 @@ git clone https://github.com/beebeeb-io/apple-kit.git ../apple-kit
 git -C ../apple-kit checkout "$(cat APPLE_KIT_REV)"
 ```
 
-`APPLE_KIT_REV` names the revision this app is built with. `main` of that repository can be older.
+`APPLE_KIT_REV` names the revision that belongs to this app. `main` of that repository can be newer.
 
 Check. This lists folders such as `Account` and `Start`. If it doesn't exist, run `git -C ../apple-kit fetch` and the second line again.
 
