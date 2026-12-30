@@ -83,15 +83,16 @@ flowchart LR
     android -. "with sync on, or signed in<br/>with Codes from Pass on" .-> server
 ```
 
-The account screens (sign-in, plan, app lock) come from shared packages that every Beebeeb app uses. Those packages are
-not public yet.
+The account screens (sign-in, plan, app lock) come from a shared package:
+[apple-kit](https://github.com/beebeeb-io/apple-kit) for iPhone, and one for Android that is not public yet.
 
 ## Build from source
 
 - **iPhone:** [BUILD-APPLE.md](BUILD-APPLE.md). Needs a Mac with Xcode.
 - **Android:** [BUILD-ANDROID.md](BUILD-ANDROID.md).
 
-Today neither app builds from a plain checkout: both pages say what is still missing.
+The iPhone app needs core and apple-kit beside this repository; the page says how. The Android app does not build from a
+plain checkout yet: its page says what is still missing.
 
 ## Security
 
