@@ -2,7 +2,7 @@
 
 The app builds, debug and release, and has been run in an emulator.
 
-The account package (`android-kit`) is not public yet. The app calls it from one file, `android/app/src/main/kotlin/io/beebeeb/twofa/account/AccountGate.kt`.
+The account screens come from a package of their own, [android-kit](https://github.com/beebeeb-io/android-kit). The app calls it from one file, `android/app/src/main/kotlin/io/beebeeb/twofa/account/AccountGate.kt`.
 
 ## What you need
 
@@ -67,7 +67,7 @@ git clone https://github.com/beebeeb-io/android-kit.git ../android-kit
 git -C ../android-kit checkout "$(cat ANDROID_KIT_REV)"
 ```
 
-`ANDROID_KIT_REV` names the revision this app is built with. `main` of that repository can be older.
+`ANDROID_KIT_REV` names the revision this repository builds with. It is newer than the one in version 1.2.0 on Google Play. `main` of that repository can be newer still.
 
 **2. Core**
 

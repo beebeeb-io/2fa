@@ -17,8 +17,9 @@
 > security audit. Keep the backup codes that each service gives you, or save an encrypted backup file, so that a lost phone
 > does not lock you out.
 >
-> The iPhone app can be built from this repository and [apple-kit](https://github.com/beebeeb-io/apple-kit), the shared account screens: see
-> [BUILD-APPLE.md](BUILD-APPLE.md). You can read all of the Android app here, but not build it yet: its shared package `android-kit` is not public yet.
+> Both apps can be built from this repository and their shared account screens: [apple-kit](https://github.com/beebeeb-io/apple-kit) for
+> iPhone, see [BUILD-APPLE.md](BUILD-APPLE.md), and [android-kit](https://github.com/beebeeb-io/android-kit) for Android, see
+> [BUILD-ANDROID.md](BUILD-ANDROID.md).
 
 ## What it does
 
@@ -85,15 +86,14 @@ flowchart LR
 ```
 
 The account screens (sign-in, plan, app lock) come from a shared package:
-[apple-kit](https://github.com/beebeeb-io/apple-kit) for iPhone, and one for Android that is not public yet.
+[apple-kit](https://github.com/beebeeb-io/apple-kit) for iPhone and [android-kit](https://github.com/beebeeb-io/android-kit) for Android.
 
 ## Build from source
 
 - **iPhone:** [BUILD-APPLE.md](BUILD-APPLE.md). Needs a Mac with Xcode.
-- **Android:** [BUILD-ANDROID.md](BUILD-ANDROID.md).
+- **Android:** [BUILD-ANDROID.md](BUILD-ANDROID.md). Needs Linux or a Mac, with the Android SDK.
 
-The iPhone app needs core and apple-kit beside this repository; the page says how. The Android app does not build from a
-plain checkout yet: its page says what is still missing.
+Each app needs core, and its account package beside this repository; the pages say how.
 
 ## Security
 
