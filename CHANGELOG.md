@@ -5,12 +5,15 @@ All notable changes to this project will be documented in this file, one entry p
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The iPhone app and the Android app are versioned on their own.
 
-## Unreleased
+## Android 1.2.0 - 2027-01-01
 
-### Android 1.2.0
+The first version on Google Play. It holds everything of 1.0.0 and 1.1.0 below.
+
 - Codes you keep in Beebeeb Pass stand in the list, under “From Pass”.
 
 ### Android 1.1.0
+Not in a store: people who test the apps had it.
+
 - A counter code stays on the screen for 2 minutes, and a tap copies the digits you see.
 - After signing out with sync off, the app says what your account still has.
 - Signing in on an empty phone says that your codes come to it.
