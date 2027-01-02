@@ -6,6 +6,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.beebeeb.kit.ABar
+import io.beebeeb.kit.AHeading
 import io.beebeeb.kit.ALead
 import io.beebeeb.kit.AList
 import io.beebeeb.kit.ARow
@@ -35,17 +36,28 @@ fun ImportFromScreen(app: AppModel, nav: Nav) {
 
     AScreen(bar = { ABar(title = stringResource(R.string.import_from), onBack = nav::back) }, snackbar = LocalMessages.current) {
         AList {
-            sources.forEach { source ->
-                item {
-                    val (letter, tone) = source.tile
-                    ARow(
-                        title = stringResource(source.title),
-                        lead = ALead.Custom { CodeTile(letter, tone) },
-                        sub = if (source == OtpSource.PLAIN_LINKS) stringResource(R.string.import_links_kind) else null,
-                        onClick = { nav.go(if (source == OtpSource.BEEBEEB_BACKUP) Route.Restore else Route.ImportHow(source.name)) },
-                    )
+            sources.take(7).forEach { source ->
+                item { SourceRow(source, nav) }
+            }
+        }
+        if (sources.size > 7) {
+            AHeading(stringResource(R.string.import_more))
+            AList {
+                sources.drop(7).forEach { source ->
+                    item { SourceRow(source, nav) }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SourceRow(source: OtpSource, nav: Nav) {
+    val (letter, tone) = source.tile
+    ARow(
+        title = stringResource(source.title),
+        lead = ALead.Custom { CodeTile(letter, tone) },
+        sub = if (source == OtpSource.PLAIN_LINKS) stringResource(R.string.import_links_kind) else null,
+        onClick = { nav.go(if (source == OtpSource.BEEBEEB_BACKUP) Route.Restore else Route.ImportHow(source.name)) },
+    )
 }

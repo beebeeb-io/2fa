@@ -10,7 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.withResumed
 import io.beebeeb.twofa.AppModel
 import io.beebeeb.twofa.Drafts
 import io.beebeeb.twofa.Route
@@ -41,12 +43,16 @@ internal open class FileOpener : ViewModel() {
         }
     }
 
+    /** Goes there once the screen is the one in front. Under another one it waits, because from there it can't go anywhere. */
     @Composable
     fun Follow(go: (Route) -> Unit) {
-        LaunchedEffect(next) {
+        val screen = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(next, screen) {
             val route = next ?: return@LaunchedEffect
-            go(route)
-            next = null
+            screen.withResumed {
+                go(route)
+                next = null
+            }
         }
     }
 }

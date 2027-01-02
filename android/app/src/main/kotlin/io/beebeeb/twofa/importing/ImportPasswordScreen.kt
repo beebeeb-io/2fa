@@ -34,11 +34,15 @@ import io.beebeeb.twofa.Nav
 import io.beebeeb.twofa.PickedFile
 import io.beebeeb.twofa.R
 import io.beebeeb.twofa.Route
+import io.beebeeb.twofa.isOurBackup
 import io.beebeeb.twofa.ui.LocalMessages
 import uniffi.beebeeb_uniffi.OtpSource
 
 /** What is typed stays here, in memory only, so that it is still there after the lock screen. */
 private class PasswordStep(val file: PickedFile?) : FileOpener() {
+    /** Our own backup, also when it was chosen under the name of another app. */
+    val ours = file != null && (file.restore || file.name.endsWith(".bb2fa", ignoreCase = true) || file.isOurBackup())
+
     var password by mutableStateOf("")
         private set
     var wrong by mutableStateOf(false)
@@ -86,9 +90,10 @@ fun ImportPasswordScreen(app: AppModel, nav: Nav) {
     }
     step.Follow(nav::replace)
 
-    // Our own backup, also when it was chosen under the name of another app.
-    val source = file.source.takeIf { !file.restore && !file.name.endsWith(".bb2fa", ignoreCase = true) } ?: OtpSource.BEEBEEB_BACKUP
-    val ours = source == OtpSource.BEEBEEB_BACKUP
+    val ours = step.ours
+    // Null: another app shared the file, and nobody said from which app it is.
+    val source = if (ours) OtpSource.BEEBEEB_BACKUP else file.source
+    val whose = stringResource(source?.password ?: R.string.import_password_shared)
     val focus = LocalFocusManager.current
     val typing = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (!step.busy) typing.requestFocus() }
@@ -100,7 +105,7 @@ fun ImportPasswordScreen(app: AppModel, nav: Nav) {
     LaunchedEffect(step.wrong) { if (step.wrong) typing.requestFocus() }
 
     AScreen(
-        bar = { ABar(title = stringResource(if (ours) R.string.import_restore else source.title), onBack = nav::back) },
+        bar = { ABar(title = stringResource(if (ours) R.string.import_restore else source?.title ?: R.string.import_title), onBack = nav::back) },
         bottom = {
             AActions {
                 ABtn(
@@ -117,7 +122,7 @@ fun ImportPasswordScreen(app: AppModel, nav: Nav) {
     ) {
         if (!ours) {
             Text(
-                stringResource(source.password),
+                whose,
                 Modifier.padding(start = AkSize.gutter, top = 8.dp, end = AkSize.gutter, bottom = 8.dp),
                 style = Ak.type.body,
                 color = Ak.colors.ink2,
@@ -129,7 +134,7 @@ fun ImportPasswordScreen(app: AppModel, nav: Nav) {
                 onValueChange = step::type,
                 label = stringResource(R.string.import_password),
                 kind = AFieldKind.Password,
-                hint = if (ours) stringResource(source.password) else null,
+                hint = if (ours) whose else null,
                 error = if (step.wrong) stringResource(R.string.import_password_wrong) else null,
                 enabled = !step.busy,
                 imeAction = ImeAction.Go,

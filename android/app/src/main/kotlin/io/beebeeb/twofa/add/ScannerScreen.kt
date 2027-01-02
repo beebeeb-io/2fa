@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.compose.CameraXViewfinder
@@ -357,8 +358,8 @@ private fun Dots(parts: ScanParts) {
 }
 
 @Composable
-internal fun ReadingRing() {
-    ARing(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, size = 32.dp, label = stringResource(R.string.add_picture_reading))
+internal fun ReadingRing(@StringRes label: Int = R.string.add_picture_reading) {
+    ARing(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, size = 32.dp, label = stringResource(label))
 }
 
 /** The clock and the battery stand on the dark picture here, also in the light theme. */

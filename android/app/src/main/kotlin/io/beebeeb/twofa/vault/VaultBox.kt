@@ -28,7 +28,13 @@ import uniffi.beebeeb_uniffi.otpNewDeviceId
 import uniffi.beebeeb_uniffi.otpStartOver
 
 /** Everything a screen needs to know after a change, read in one go. */
-class VaultView(val snapshot: OtpSnapshot, val backup: OtpBackupState, val sync: OtpSyncState, val risk: OtpAccountRisk)
+class VaultView(
+    val snapshot: OtpSnapshot,
+    val backup: OtpBackupState,
+    val sync: OtpSyncState,
+    val risk: OtpAccountRisk,
+    val codes: List<LiveCode>,
+)
 
 enum class CantOpen {
     /** The key is not on this phone (any more). Only a backup file or the account brings the codes back. */
@@ -213,7 +219,15 @@ class VaultBox(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun publish(open: OtpVault) {
-        states.value = VaultState.Open(VaultView(open.snapshot(), open.backupState(), open.syncState(), open.accountRisk(accountEmail)))
+        states.value = VaultState.Open(
+            VaultView(
+                open.snapshot(),
+                open.backupState(),
+                open.syncState(),
+                open.accountRisk(accountEmail),
+                open.codesAt(System.currentTimeMillis()).map(::LiveCode),
+            ),
+        )
     }
 
     /** A new key means a new vault, and that counts as another phone. */

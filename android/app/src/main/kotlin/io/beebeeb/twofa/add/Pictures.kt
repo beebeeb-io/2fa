@@ -13,7 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.withResumed
 import io.beebeeb.kit.ADialog
 import io.beebeeb.kit.ADialogAction
 import io.beebeeb.twofa.AppModel
@@ -143,8 +145,10 @@ internal fun rememberPictures(
     }
 
     val found = pictures.found
-    LaunchedEffect(found) {
-        if (found != null) {
+    val screen = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(found, screen) {
+        // Under another screen it waits, because from there it can't go anywhere.
+        if (found != null) screen.withResumed {
             pictures.found = null
             onFound(found)
         }

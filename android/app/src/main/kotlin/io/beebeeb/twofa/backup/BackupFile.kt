@@ -3,6 +3,7 @@ package io.beebeeb.twofa.backup
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import io.beebeeb.account.toDisk
 import io.beebeeb.twofa.vault.VaultView
 import java.io.DataInputStream
 import java.io.File
@@ -66,6 +67,8 @@ internal class BackupFile(context: Context) {
                         place.writeText(target.toString())
                     }
                     it.write(bytes)
+                    // Reading it back sees the memory of the phone. Only this tells that a full phone kept a part of it.
+                    it.toDisk()
                 }
                 isThere(target, bytes)
             } catch (_: IOException) {

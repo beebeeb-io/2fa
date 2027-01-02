@@ -23,8 +23,8 @@ android {
         applicationId = "io.beebeeb.twofa"
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.4.0"
         manifestPlaceholders["appLabel"] = "Beebeeb 2FA"
         // The web app: the links in our emails and QR codes.
         manifestPlaceholders["accountLinkHost"] = "app.beebeeb.io"
@@ -96,7 +96,15 @@ android {
     lint {
         checkReleaseBuilds = true
         abortOnError = true
+        // The app posts no notifications. The account package can, for apps that ask it to.
+        disable += "NotificationPermission"
+        // The home screen draws the widgets, and it knows only Android's own names.
+        disable += "UseAppTint"
     }
+}
+
+composeCompiler {
+    stabilityConfigurationFiles.add(project.layout.projectDirectory.file("compose-stability.conf"))
 }
 
 dependencies {

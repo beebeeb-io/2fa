@@ -15,6 +15,7 @@ import io.beebeeb.twofa.Route
 /** The five ways to add. Empties the drafts before it goes on. */
 @Composable
 fun AddSheet(app: AppModel, nav: Nav, onDismiss: () -> Unit) {
+    WarmCamera()
     val go = { route: Route ->
         onDismiss()
         app.drafts.clear()

@@ -10,6 +10,7 @@ import io.beebeeb.twofa.sync.rememberLeaving
 import io.beebeeb.twofa.ui.Copy
 import io.beebeeb.twofa.vault.VaultBox
 import io.beebeeb.twofa.vault.VaultState
+import io.beebeeb.twofa.widget.WidgetUpdates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,7 +45,7 @@ class TwoFactorApp : Application() {
         vault = VaultBox(this, scope)
         copy = Copy(this, scope)
         sync = SyncRunner(this, scope, vault, settings) { gate }
-        pass = PassRunner(scope, vault, settings) { gate }
+        pass = PassRunner(this, scope, vault, settings) { gate }
         gate = AccountGate(
             app = this,
             scope = scope,
@@ -62,15 +63,24 @@ class TwoFactorApp : Application() {
                 }
                 // Only who chose to sign out is asked about the codes. After a session that ended otherwise they just stay.
                 if (who is Who.SignedIn || who is Who.SignedOut && !who.byChoice) settings.setLeaving(null)
-                // Signed out here by the person: sync is over. After a session that ended otherwise it stays on, and the banner says that it is paused.
-                if (who is Who.SignedOut && who.byChoice) {
-                    val open = vault.state.first { it != VaultState.Opening } as? VaultState.Open
-                    // Somebody can have signed in again while the vault was opening.
-                    if (open?.view?.sync?.on == true && (gate.who.value as? Who.SignedOut)?.byChoice == true) sync.leave()
+                // Signed out here by the person, or the account is gone: sync is over. After a session that ended otherwise it stays on, and the banner says that it is paused.
+                if (who is Who.SignedOut && (who.byChoice || who.accountGone)) {
+                    vault.state.first { it != VaultState.Opening }
+                    endSync()
                 }
             }
         }
         sync.start()
         pass.start()
+        // The widgets on the home screen follow the codes from every start of the app, not only when Android asks them to draw.
+        WidgetUpdates.ensure(this)
+    }
+
+    /** Signed out here by the person, or the account is gone: sync is over. Asked again when the vault opens later. */
+    internal suspend fun endSync() {
+        val open = vault.state.value as? VaultState.Open ?: return
+        // Somebody can have signed in again while the vault was opening.
+        val over = (gate.who.value as? Who.SignedOut)?.let { it.byChoice || it.accountGone } == true
+        if (open.view.sync.on && over) sync.leave()
     }
 }

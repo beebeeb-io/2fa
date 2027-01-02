@@ -1,17 +1,18 @@
 package io.beebeeb.twofa.vault
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import uniffi.beebeeb_uniffi.OtpCode
@@ -19,7 +20,7 @@ import uniffi.beebeeb_uniffi.OtpException
 import uniffi.beebeeb_uniffi.otpSpaced
 
 /** A code as it is drawn: core's answer, with the digits in groups. */
-class LiveCode(val code: OtpCode) {
+@Immutable data class LiveCode(val code: OtpCode) {
     val digits: String = otpSpaced(code.code)
     val next: String? = code.next?.let(::otpSpaced)
     private val period: Long get() = code.validUntilMs - code.validFromMs
@@ -43,6 +44,39 @@ class LiveCode(val code: OtpCode) {
     private fun millisLeft(now: Long): Long = if (period <= 0) 0 else period - (now - code.validFromMs).mod(period)
 }
 
+/** The codes of the whole app by the id of their item, each its own state so that a row is redrawn only when its own code changes. */
+@Stable
+class LiveCodes {
+    private val states = mutableMapOf<String, MutableState<LiveCode?>>()
+
+    /** The state of one item: always the same for the same id, null until its code is put. */
+    fun of(id: String): State<LiveCode?> = states.getOrPut(id) { mutableStateOf(null) }
+
+    fun now(id: String): LiveCode? = states[id]?.value
+
+    /** Sets only what differs. An id that is not in [all] gets null. */
+    fun put(all: Collection<LiveCode>) {
+        val byId = all.associateBy { it.code.id }
+        for ((id, live) in byId) {
+            val state = states.getOrPut(id) { mutableStateOf(null) }
+            if (state.value != live) state.value = live
+        }
+        for ((id, state) in states) {
+            if (id !in byId && state.value != null) state.value = null
+        }
+    }
+
+    fun clear() {
+        for (state in states.values) if (state.value != null) state.value = null
+    }
+
+    /** A code has ended at [at], or only begins after it. */
+    fun isOld(at: Long): Boolean = states.values.any { state ->
+        val live = state.value
+        live != null && at !in live.code.validFromMs until live.code.validUntilMs
+    }
+}
+
 /** The last seconds of a code: red, with the next one under it. */
 const val LAST_SECONDS = 5
 
@@ -62,27 +96,23 @@ fun rememberNow(): LongState {
     return now
 }
 
-/** Every time-based code by the id of its item. Asks core again only when a code ended, the vault changed or somebody set the clock. */
+/** Keeps the one set of codes of the app fresh: asks core when a code ended, the vault changed or somebody set the clock. */
 @Composable
-fun rememberCodes(vault: VaultBox, now: LongState): State<Map<String, LiveCode>> {
-    val state by vault.state.collectAsStateWithLifecycle()
-    val view = (state as? VaultState.Open)?.view
-    val codes = remember { mutableStateOf(emptyMap<String, LiveCode>()) }
-    LaunchedEffect(view, now) {
-        if (view == null) {
-            codes.value = emptyMap()
-            return@LaunchedEffect
-        }
-        var fresh = true
+fun KeepCodes(vault: VaultBox, codes: LiveCodes, now: LongState) {
+    LaunchedEffect(vault, codes) {
         snapshotFlow { now.longValue }.collect { at ->
-            if (!fresh && codes.value.values.all { at in it.code.validFromMs until it.code.validUntilMs }) return@collect
-            try {
-                codes.value = vault.read { open -> open.codesAt(System.currentTimeMillis()).associate { it.id to LiveCode(it) } }
-                fresh = false
+            if (!codes.isOld(at)) return@collect
+            val answer = try {
+                vault.read { open -> open.codesAt(System.currentTimeMillis()).map(::LiveCode) }
             } catch (_: OtpException) {
+                return@collect
             } catch (_: VaultClosed) {
+                return@collect
             }
+            // While core was busy a change of the vault can have put newer codes: what stands there is valid now, and this answer is dropped. Never
+            // compare the times of the two: after somebody set the clock back the right answer is the one that begins earlier.
+            if (!codes.isOld(System.currentTimeMillis())) return@collect
+            codes.put(answer)
         }
     }
-    return codes
 }

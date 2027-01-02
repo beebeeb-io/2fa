@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LongState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +60,8 @@ import io.beebeeb.kit.Ak
 import io.beebeeb.kit.AkIcon
 import io.beebeeb.kit.AkSize
 import io.beebeeb.twofa.AppModel
+import io.beebeeb.twofa.Marks
+import io.beebeeb.twofa.of
 import io.beebeeb.twofa.Nav
 import io.beebeeb.twofa.R
 import io.beebeeb.twofa.Route
@@ -70,7 +74,9 @@ import io.beebeeb.twofa.ui.LocalMessages
 import io.beebeeb.twofa.ui.TimeLeft
 import io.beebeeb.twofa.ui.digitStyle
 import io.beebeeb.twofa.ui.rememberProof
-import io.beebeeb.twofa.vault.rememberCodes
+import io.beebeeb.twofa.vault.KeepCodes
+import io.beebeeb.twofa.vault.LiveCode
+import io.beebeeb.twofa.vault.LiveCodes
 import io.beebeeb.twofa.vault.rememberNow
 import java.time.Instant
 import java.time.ZoneId
@@ -87,15 +93,20 @@ import uniffi.beebeeb_uniffi.OtpTextField
 @Composable
 fun DetailsScreen(app: AppModel, nav: Nav, id: String) {
     val list by app.list.collectAsStateWithLifecycle()
+    val view by app.view.collectAsStateWithLifecycle()
     val proof = rememberProof(app)
     var picking by rememberSaveable { mutableStateOf(false) }
+    val now = rememberNow()
+    KeepCodes(app.vault, app.codes, now)
 
     val found = list?.find(id)
     // Keeps the screen as it was while it leaves after "Move to Trash". Not a state: nothing has to be drawn again for it.
     val kept = remember(id) { arrayOfNulls<OtpItem>(1) }
     if (found != null) kept[0] = found
     val item = found ?: kept[0]
-    val gone = list != null && found == null
+    // The list can come a moment after the vault; only the vault itself says the code is gone.
+    val openView = view
+    val gone = openView != null && openView.snapshot.items.none { it.id == id }
     LaunchedEffect(gone) { if (gone) nav.back() }
 
     AScreen(
@@ -106,7 +117,7 @@ fun DetailsScreen(app: AppModel, nav: Nav, id: String) {
     ) {
         if (item == null) return@AScreen
         Head(item)
-        CodePart(app, item)
+        CodePart(app, item, app.codes, app.marks.collectAsStateWithLifecycle(), now)
         if (item.earlier.isNotEmpty()) Changed(app, item)
         AGroup {
             item {
@@ -181,26 +192,25 @@ private fun Names(item: OtpItem, modifier: Modifier = Modifier) {
 
 /** The code, and the button that copies it. The code keeps its height in every state, so that nothing under it moves. */
 @Composable
-private fun CodePart(app: AppModel, item: OtpItem) {
+private fun CodePart(app: AppModel, item: OtpItem, codes: LiveCodes, marks: State<Marks>, now: LongState) {
     val phone by app.phone.collectAsStateWithLifecycle()
-    val marks by app.marks.collectAsStateWithLifecycle()
-    val now = rememberNow()
-    val codes by rememberCodes(app.vault, now)
     val touch = LocalHapticFeedback.current
 
     val timed = item.options.kind is OtpKind.Totp
     // Until the choices of this phone are known the code stays hidden.
     val hide = phone?.hideCodes != false
     val showNext = phone?.showNext == true
-    val open by remember(item.id, timed, marks, hide) {
+    val mark = remember(item.id, marks) { derivedStateOf { marks.value.of(item.id) } }
+    val open by remember(item.id, timed, hide) {
         derivedStateOf {
-            if (timed) !hide || now.longValue < (marks.shown[item.id] ?: 0L)
+            val own = mark.value
+            if (timed) !hide || now.longValue < own.shownUntil
             // What stands here is what the button copies. After its time the line says "Tap for a new code" again.
-            else marks.counters[item.id]?.standsAt(now.longValue, hide) == true
+            else own.counter?.standsAt(now.longValue, hide) == true
         }
     }
-    val code = codes[item.id]
-    val made = if (timed || !open) null else marks.counters[item.id]
+    val code = remember(app, item.id) { codes.of(item.id) }
+    val made by remember(item.id, timed, open) { derivedStateOf { if (timed || !open) null else mark.value.counter } }
     val current by rememberUpdatedState(item)
     val onScreen by rememberUpdatedState(made)
     val tap = remember(app, touch) {
@@ -212,29 +222,12 @@ private fun CodePart(app: AppModel, item: OtpItem) {
 
     Column(Modifier.fillMaxWidth().padding(horizontal = AkSize.gutter)) {
         if (timed) {
-            when {
-                code == null -> Spacer(Modifier.height(64.dp))
-                // TalkBack has the button for this.
-                open -> BigCode(code, now, Modifier.pointerInput(tap) { detectTapGestures { tap() } }, showNext = showNext)
-                else -> {
-                    val below = LocalDensity.current.fontScale >= LARGE_TEXT
-                    val hidden = stringResource(R.string.common_code_hidden)
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f).clickable(role = Role.Button, onClick = tap).clearAndSetSemantics { contentDescription = hidden }) {
-                            BigDigits(HIDDEN, Ak.colors.ink2)
-                        }
-                        if (!below) TimeLeft(code, now, large = true)
-                    }
-                    if (below) TimeLeft(code, now, large = true)
-                }
-            }
-            // The place of the line with the next code, where that line is not drawn.
-            if (showNext && (code == null || !open)) Spacer(Modifier.height(20.dp))
-            Spacer(Modifier.height(if (showNext) 8.dp else 28.dp))
+            TimedCode(code, open, showNext, now, tap)
         } else {
+            val shown = made
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (made != null) {
-                    BigDigits(made.digits, Ak.colors.ink, Modifier.weight(1f).pointerInput(tap) { detectTapGestures { tap() } })
+                if (shown != null) {
+                    BigDigits(shown.digits, Ak.colors.ink, Modifier.weight(1f).pointerInput(tap) { detectTapGestures { tap() } })
                 } else {
                     Box(Modifier.weight(1f).heightIn(min = 64.dp).clickable(role = Role.Button, onClick = tap), Alignment.CenterStart) {
                         Text(stringResource(R.string.common_tap_for_code), style = Ak.type.title.copy(fontWeight = FontWeight.Normal), color = Ak.colors.ink2)
@@ -260,6 +253,31 @@ private fun CodePart(app: AppModel, item: OtpItem) {
         }
         ABtn(stringResource(R.string.detail_copy_code), onClick = tap, icon = AkIcon.Copy, enabled = timed || made != null, full = true)
     }
+}
+
+/** The digits, the seconds and the ring of a time-based code: only this part reads the code and the clock. */
+@Composable
+private fun TimedCode(code: State<LiveCode?>, open: Boolean, showNext: Boolean, now: LongState, tap: () -> Unit) {
+    val live = code.value
+    when {
+        live == null -> Spacer(Modifier.height(64.dp))
+        // TalkBack has the button for this.
+        open -> BigCode(live, now, Modifier.pointerInput(tap) { detectTapGestures { tap() } }, showNext = showNext)
+        else -> {
+            val below = LocalDensity.current.fontScale >= LARGE_TEXT
+            val hidden = stringResource(R.string.common_code_hidden)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).clickable(role = Role.Button, onClick = tap).clearAndSetSemantics { contentDescription = hidden }) {
+                    BigDigits(HIDDEN, Ak.colors.ink2)
+                }
+                if (!below) TimeLeft(live, now, large = true)
+            }
+            if (below) TimeLeft(live, now, large = true)
+        }
+    }
+    // The place of the line with the next code, where that line is not drawn.
+    if (showNext && (live == null || !open)) Spacer(Modifier.height(20.dp))
+    Spacer(Modifier.height(if (showNext) 8.dp else 28.dp))
 }
 
 /** What another phone wrote at the same moment, line by line. */

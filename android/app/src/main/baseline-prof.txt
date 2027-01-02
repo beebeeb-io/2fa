@@ -1,0 +1,9 @@
+HSPLio/beebeeb/twofa/**->**(**)**
+HSPLio/beebeeb/kit/**->**(**)**
+HSPLio/beebeeb/account/AccountClient;->**(**)**
+HSPLio/beebeeb/account/core/**->**(**)**
+HSPLuniffi/beebeeb_uniffi/FfiConverterTypeOtp**;->**(**)**
+HSPLuniffi/beebeeb_uniffi/OtpVault;->**(**)**
+HSPLcom/sun/jna/**->**(**)**
+Lio/beebeeb/twofa/**;
+Lio/beebeeb/kit/**;

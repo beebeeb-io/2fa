@@ -67,7 +67,7 @@ git clone https://github.com/beebeeb-io/android-kit.git ../android-kit
 git -C ../android-kit checkout "$(cat ANDROID_KIT_REV)"
 ```
 
-`ANDROID_KIT_REV` names the revision this repository builds with. It is newer than the one in version 1.2.0 on Google Play. `main` of that repository can be newer still.
+`ANDROID_KIT_REV` names the revision this repository builds with. `main` of that repository can be newer.
 
 **2. Core**
 

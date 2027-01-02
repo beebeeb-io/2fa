@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -94,6 +96,10 @@ private fun SyncSettings(app: AppModel, nav: Nav, view: VaultView, person: Who.S
     val now by rememberSlowNow()
     var ask by rememberSaveable { mutableStateOf<Ask?>(null) }
     var proving by rememberSaveable { mutableStateOf(false) }
+    var again by rememberSaveable { mutableStateOf(false) }
+    // Somebody can leave this page, or turn the phone, while the server is asked. Then nothing here can ask again, and the message says it.
+    val left = remember { booleanArrayOf(false) }
+    DisposableEffect(Unit) { onDispose { left[0] = true } }
     val removing by app.sync.removing.collectAsStateWithLifecycle()
 
     val readOnly = sync.on && outcome is OtpSyncOutcome.ReadOnly
@@ -202,7 +208,10 @@ private fun SyncSettings(app: AppModel, nav: Nav, view: VaultView, person: Who.S
             action = stringResource(R.string.settings_remove),
             danger = true,
             onClose = close,
-        ) { proving = true }
+        ) {
+            again = false
+            proving = true
+        }
         Ask.OtherAccount -> if (person != null) {
             Question(
                 title = pluralStringResource(R.plurals.settings_sync_other_title, here, here, person.email),
@@ -217,9 +226,19 @@ private fun SyncSettings(app: AppModel, nav: Nav, view: VaultView, person: Who.S
     if (proving) {
         app.gate.Confirm(
             title = stringResource(R.string.settings_sync_remove),
+            again = again,
             onToken = { token ->
                 proving = false
-                app.viewModelScope.launch { app.removeFromAccount(token, sendAgain = false) }
+                app.viewModelScope.launch {
+                    val end = app.removeFromAccount(token, sendAgain = false)
+                    // The proof was too old or used already: ask again for the same choice. A second refusal is an ordinary error.
+                    if (end == RemoveResult.ProofIsOver) {
+                        if (again || left[0]) app.sayFailed() else {
+                            again = true
+                            proving = true
+                        }
+                    }
+                }
             },
             onCancel = { proving = false },
         )
@@ -265,17 +284,18 @@ private fun PassCodes(app: AppModel, view: VaultView, person: Who.SignedIn) {
     }
 }
 
-/** Removes the codes from the account and says what went wrong. True when it worked. */
-internal suspend fun AppModel.removeFromAccount(token: String, sendAgain: Boolean): Boolean {
+/** Removes the codes from the account and says what went wrong. [RemoveResult.ProofIsOver] is left to the screen, which asks again once. */
+internal suspend fun AppModel.removeFromAccount(token: String, sendAgain: Boolean): RemoveResult {
     val end = sync.removeFromAccount(token, sendAgain)
     when (end) {
         RemoveResult.Done -> Unit
         RemoveResult.SignedOut -> say(R.string.settings_sync_paused)
         RemoveResult.Offline -> say(R.string.common_offline)
         RemoveResult.Frozen -> say(R.string.settings_sync_frozen)
+        RemoveResult.ProofIsOver -> Unit
         RemoveResult.Failed -> sayFailed()
     }
-    return end == RemoveResult.Done
+    return end
 }
 
 /** What stands between the codes and the account, when there is something. */

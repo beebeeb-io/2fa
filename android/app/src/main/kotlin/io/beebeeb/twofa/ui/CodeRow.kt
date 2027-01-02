@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LongState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -44,8 +45,8 @@ import io.beebeeb.kit.Ak
 import io.beebeeb.kit.AkIcon
 import io.beebeeb.kit.AkSize
 import io.beebeeb.twofa.CounterShown
-import io.beebeeb.twofa.Marks
 import io.beebeeb.twofa.R
+import io.beebeeb.twofa.RowMark
 import io.beebeeb.twofa.vault.LAST_SECONDS
 import io.beebeeb.twofa.vault.LiveCode
 import uniffi.beebeeb_uniffi.OtpItem
@@ -55,21 +56,21 @@ import uniffi.beebeeb_uniffi.OtpKind
 @Immutable
 sealed interface CodeFace {
     /** The code runs. [code] null: core has not answered yet; the row keeps its place. */
-    class Timed(val code: LiveCode?) : CodeFace
+    @Immutable data class Timed(val code: State<LiveCode?>) : CodeFace
     /** Hidden until it is tapped. [code] is only there for the time that is left. */
-    class Hidden(val code: LiveCode?) : CodeFace
+    @Immutable data class Hidden(val code: State<LiveCode?>) : CodeFace
     /** A counter code before the tap: "Tap for a new code". */
     data object Counter : CodeFace
     /** A counter code after the tap. */
-    class CounterMade(val shown: CounterShown) : CodeFace
+    @Immutable data class CounterMade(val shown: CounterShown) : CodeFace
 }
 
 /** One code with everything around it from the model: the same row in the list, a group and the search. */
 @Composable
 fun CodeRow(
     item: OtpItem,
-    codes: Map<String, LiveCode>,
-    marks: Marks,
+    code: State<LiveCode?>,
+    mark: RowMark,
     now: LongState,
     hide: Boolean,
     showNext: Boolean,
@@ -82,25 +83,24 @@ fun CodeRow(
 ) {
     // Derived, so that a row is not drawn again every second when nothing in it changes.
     val timed = item.options.kind is OtpKind.Totp
-    val open by remember(item, marks, hide) {
+    val open by remember(item.id, mark, hide) {
         derivedStateOf {
-            if (timed) !hide || now.longValue < (marks.shown[item.id] ?: 0L)
-            else marks.counters[item.id]?.standsAt(now.longValue, hide) == true
+            if (timed) !hide || now.longValue < mark.shownUntil
+            else mark.counter?.standsAt(now.longValue, hide) == true
         }
     }
     val face = when {
-        timed && open -> CodeFace.Timed(codes[item.id])
-        timed -> CodeFace.Hidden(codes[item.id])
-        else -> marks.counters[item.id]?.takeIf { open }?.let(CodeFace::CounterMade) ?: CodeFace.Counter
+        timed && open -> CodeFace.Timed(code)
+        timed -> CodeFace.Hidden(code)
+        else -> mark.counter?.takeIf { open }?.let(CodeFace::CounterMade) ?: CodeFace.Counter
     }
     CodeRow(
         item = item,
         face = face,
+        mark = mark,
         now = now,
         modifier = modifier,
         showNext = showNext,
-        copied = marks.copied == item.id,
-        fresh = marks.added == item.id,
         onTap = { onTap((face as? CodeFace.CounterMade)?.shown) },
         onNewCounterCode = onNewCounterCode,
         onMore = onMore,
@@ -117,38 +117,36 @@ fun CodeRow(
 fun CodeRow(
     item: OtpItem,
     face: CodeFace,
+    mark: RowMark,
     now: LongState,
     onTap: () -> Unit,
     onNewCounterCode: () -> Unit,
     modifier: Modifier = Modifier,
     showNext: Boolean = true,
-    copied: Boolean = false,
-    fresh: Boolean = false,
     onMore: (() -> Unit)? = null,
     onHold: (() -> Unit)? = null,
 ) {
     val touch = LocalHapticFeedback.current
     val large = LocalDensity.current.fontScale >= LARGE_TEXT
-    val code = when (face) {
-        is CodeFace.Timed -> face.code
-        is CodeFace.Hidden -> face.code
-        else -> null
-    }
+    val copied = mark.copied
+    val fresh = mark.added
     val digits by remember(face) {
         derivedStateOf {
             when (face) {
-                is CodeFace.Timed -> face.code?.digitsAt(now.longValue)
+                is CodeFace.Timed -> face.code.value?.digitsAt(now.longValue)
                 is CodeFace.CounterMade -> face.shown.digits
                 else -> null
             }
         }
     }
-    val last by remember(face) { derivedStateOf { face is CodeFace.Timed && face.code != null && face.code.secondsLeft(now.longValue) <= LAST_SECONDS } }
-    val under = when {
-        face is CodeFace.CounterMade -> stringResource(R.string.common_used_code, face.shown.used.toLong())
-        // Not in the blink in which the digits are the next code already.
-        face is CodeFace.Timed && showNext && last && digits == code?.digits -> code?.next?.let { stringResource(R.string.common_next, it) }
-        else -> null
+    val hasCode by remember(face) {
+        derivedStateOf {
+            when (face) {
+                is CodeFace.Timed -> face.code.value != null
+                is CodeFace.Hidden -> face.code.value != null
+                else -> false
+            }
+        }
     }
     val spokenCode = digits?.let { stringResource(R.string.common_code_spoken, spelled(it)) }
         ?: stringResource(if (face == CodeFace.Counter) R.string.common_tap_for_code else R.string.common_code_hidden)
@@ -165,14 +163,7 @@ fun CodeRow(
         .clearAndSetSemantics { contentDescription = spoken }
 
     val end: @Composable () -> Unit = {
-        if (code != null) {
-            TimeLeft(code, now, copied = copied, ring = if (large) 32.dp else 20.dp)
-        } else if (face == CodeFace.Counter || face is CodeFace.CounterMade) {
-            RowButton(AkIcon.Refresh, stringResource(R.string.common_new_code), Ak.colors.ink2, 22) {
-                touch.performHapticFeedback(HapticFeedbackType.Confirm)
-                onNewCounterCode()
-            }
-        }
+        RowEnd(face, now, copied = copied, large = large, onNewCounterCode = onNewCounterCode)
     }
     val more: @Composable () -> Unit = {
         if (onMore != null) RowButton(AkIcon.MoreH, stringResource(R.string.common_more_for, item.service), Ak.colors.glyph, 20, onMore)
@@ -183,9 +174,9 @@ fun CodeRow(
             Column(Modifier.fillMaxWidth().then(press).padding(AkSize.gutter)) {
                 CodeTile(item, size = 56.dp)
                 Names(item, Modifier.padding(top = 12.dp), wrap = true)
-                Digits(face, digits, last)
+                Digits(face, now)
                 // Always there, so that nothing under it moves when the next code appears.
-                Under(under ?: " ")
+                UnderLine(face, now, showNext)
                 // Room for the time, which is a stop of its own for TalkBack and lies over this.
                 Box(Modifier.heightIn(min = AkSize.touch))
             }
@@ -197,11 +188,11 @@ fun CodeRow(
                 Column(Modifier.weight(1f)) {
                     Names(item, Modifier.padding(end = 48.dp), wrap = false)
                     Row {
-                        Box(Modifier.weight(1f)) { Digits(face, digits, last) }
+                        Box(Modifier.weight(1f)) { Digits(face, now) }
                         Box(Modifier.widthIn(min = 96.dp))
                     }
                     // Always there, so that nothing under it moves when the next code appears.
-                    Under(under ?: " ")
+                    UnderLine(face, now, showNext)
                 }
             }
             Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp)) { more() }
@@ -212,7 +203,7 @@ fun CodeRow(
                 Modifier
                     .align(Alignment.TopEnd)
                     // The refresh icon can be tapped: it stays clear of the three dots.
-                    .padding(top = if (code != null) digitsTop else maxOf(digitsTop, 54.dp), end = if (code != null) AkSize.gutter else 0.dp)
+                    .padding(top = if (hasCode) digitsTop else maxOf(digitsTop, 54.dp), end = if (hasCode) AkSize.gutter else 0.dp)
                     .height(maxOf(34.dp, with(density) { 34.sp.toDp() }))
                     .wrapContentHeight(unbounded = true),
                 Alignment.Center,
@@ -233,7 +224,19 @@ private fun Names(item: OtpItem, modifier: Modifier, wrap: Boolean) {
 }
 
 @Composable
-private fun Digits(face: CodeFace, digits: String?, last: Boolean) {
+private fun Digits(face: CodeFace, now: LongState) {
+    val digits by remember(face) {
+        derivedStateOf {
+            when (face) {
+                is CodeFace.Timed -> face.code.value?.digitsAt(now.longValue)
+                is CodeFace.CounterMade -> face.shown.digits
+                else -> null
+            }
+        }
+    }
+    val last by remember(face) {
+        derivedStateOf { face is CodeFace.Timed && face.code.value?.secondsLeft(now.longValue)?.let { it <= LAST_SECONDS } == true }
+    }
     val place = Modifier.padding(top = 2.dp).heightIn(min = 34.dp)
     if (face == CodeFace.Counter) {
         Box(place, Alignment.CenterStart) { Text(stringResource(R.string.common_tap_for_code), style = Ak.type.body, color = Ak.colors.ink2) }
@@ -252,6 +255,44 @@ private fun Digits(face: CodeFace, digits: String?, last: Boolean) {
         // On one line at every text size.
         autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 30.sp, stepSize = 1.sp),
     )
+}
+
+@Composable
+private fun RowEnd(face: CodeFace, now: LongState, copied: Boolean, large: Boolean, onNewCounterCode: () -> Unit) {
+    val live = when (face) {
+        is CodeFace.Timed -> face.code.value
+        is CodeFace.Hidden -> face.code.value
+        else -> null
+    }
+    if (live != null) {
+        TimeLeft(live, now, copied = copied, ring = if (large) 32.dp else 20.dp)
+    } else if (face == CodeFace.Counter || face is CodeFace.CounterMade) {
+        val touch = LocalHapticFeedback.current
+        RowButton(AkIcon.Refresh, stringResource(R.string.common_new_code), Ak.colors.ink2, 22) {
+            touch.performHapticFeedback(HapticFeedbackType.Confirm)
+            onNewCounterCode()
+        }
+    }
+}
+
+/** The line under the digits: "Next …" in the last seconds, or how often a counter code was used. Always keeps its place. */
+@Composable
+private fun UnderLine(face: CodeFace, now: LongState, showNext: Boolean) {
+    // Derived, so that this line is not composed again every second when nothing in it changes.
+    val next by remember(face, now, showNext) {
+        derivedStateOf {
+            val live = if (face is CodeFace.Timed) face.code.value else null
+            val at = now.longValue
+            // Not in the blink in which the digits are the next code already.
+            if (live != null && showNext && live.secondsLeft(at) <= LAST_SECONDS && live.digitsAt(at) == live.digits) live.next else null
+        }
+    }
+    val text = if (face is CodeFace.CounterMade) {
+        stringResource(R.string.common_used_code, face.shown.used.toLong())
+    } else {
+        next?.let { stringResource(R.string.common_next, it) }
+    }
+    Under(text ?: " ")
 }
 
 @Composable

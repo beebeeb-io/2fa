@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LongState
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -16,9 +17,7 @@ import io.beebeeb.kit.Ak
 import io.beebeeb.kit.AkSize
 import io.beebeeb.twofa.AppModel
 import io.beebeeb.twofa.Marks
-import io.beebeeb.twofa.PhoneValues
 import io.beebeeb.twofa.R
-import io.beebeeb.twofa.vault.LiveCode
 import uniffi.beebeeb_uniffi.OtpItem
 
 /**
@@ -28,17 +27,17 @@ import uniffi.beebeeb_uniffi.OtpItem
 internal fun LazyListScope.passSection(
     app: AppModel,
     items: List<OtpItem>,
-    codes: Map<String, LiveCode>,
-    marks: Marks,
+    marks: State<Marks>,
     now: LongState,
-    phone: PhoneValues,
+    hide: Boolean,
+    showNext: Boolean,
     first: Boolean,
     explained: Boolean,
 ) {
     if (items.isEmpty()) return
-    item(key = "pass") { PassHeading(first, explained) }
-    itemsIndexed(items, key = { _, item -> item.id }) { i, item ->
-        CodeItem(app, item, codes, marks, now, phone, line = i > 0, onMore = null, onHold = null)
+    item(key = "pass", contentType = LIST_HEADING) { PassHeading(first, explained) }
+    itemsIndexed(items, key = { _, item -> item.id }, contentType = { _, _ -> LIST_CODE }) { i, item ->
+        CodeItem(app, item, marks, now, hide, showNext, line = i > 0, onMore = null, onHold = null)
     }
 }
 
@@ -54,3 +53,7 @@ private fun PassHeading(first: Boolean, explained: Boolean) = Column {
         )
     }
 }
+
+/** For the lazy list: what kind of row this is, so that it is reused only among its own kind. */
+internal const val LIST_CODE = "code"
+internal const val LIST_HEADING = "heading"

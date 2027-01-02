@@ -128,6 +128,7 @@ private class OverviewStep(private val app: AppModel) : ViewModel() {
     private suspend fun makeRoom(): Boolean {
         if (app.vault.startOver(keepOld = true)) return true
         app.vault.open()
+        app.parts.endSync()
         return app.vault.state.value is VaultState.Open
     }
 

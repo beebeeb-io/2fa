@@ -9,6 +9,11 @@
 </p>
 <p align="center"><a href="https://beebeeb.io">Website</a> &nbsp;·&nbsp; <a href="SECURITY.md">Report a vulnerability</a></p>
 <p align="center"><sub>End-to-end encrypted, built in Europe. Operated by Initlabs B.V.</sub></p>
+<p align="center">
+  <img src="docs/pictures/1-codes.png" alt="The iPhone app: a list of one-time codes with the seconds left on each" width="220" /> &nbsp;
+  <img src="docs/pictures/2-add.png" alt="The iPhone app: adding a code from a QR code, from a picture, by hand, or from another app" width="220" /> &nbsp;
+  <img src="docs/pictures/3-import.png" alt="The iPhone app: importing from another app, with the steps in that app and the kind of file to export" width="220" />
+</p>
 
 ---
 
@@ -26,13 +31,37 @@
 - Makes the codes of two-factor sign-in: time-based (TOTP) and counter-based (HOTP).
 - Works without an account. Making codes needs no network.
 - Adds a code by scanning a QR code, reading one from a picture, or typing the setup key.
-- Imports from Google Authenticator, Aegis, 2FAS, Ente Auth, Raivo and plain `otpauth` links.
+- Imports from Google Authenticator, Aegis, 2FAS, Ente Auth, Raivo and plain `otpauth` links. On Android also from Proton Authenticator, Bitwarden, Stratum, andOTP and FreeOTP+; on iPhone in the next version.
+- On Android a file or a screenshot from another app can be shared straight into it; on iPhone a file, in the next version.
 - Saves an encrypted backup file, locked with a password you choose.
 - Keeps deleted codes in the Trash for 30 days.
 - Can sync between phones through a Beebeeb account, end-to-end encrypted. Sync is off until you turn it on, and it
   comes with a Beebeeb plan.
 - Shows the one-time codes you keep in Beebeeb Pass, to see and copy.
-- iPhone: AutoFill for one-time codes, and a widget. Android: a quick settings tile.
+- iPhone: AutoFill for one-time codes, and a widget. Android: a quick settings tile, and widgets on the home screen.
+
+## Coming from another app
+
+Choose the app you are coming from; the app shows the steps and opens the file or pictures it gives you. On Android you can often share the exported file straight to Beebeeb 2FA, and it opens here. That does not work for a `.txt` file (Ente Auth, a list of links): save it and choose it in the app.
+
+Proton Authenticator, Bitwarden, Stratum, andOTP and FreeOTP+ are in the Android app now, and in the next version of the iPhone app.
+
+| App | What to export | What to know |
+|---|---|---|
+| Google Authenticator | Transfer accounts → Export accounts, as QR codes | If the QR code is on the same phone, photograph each one with another device and scan the photos here. With many codes it shows more than one QR code. Some versions say Transfer codes and Export codes. |
+| Aegis | Settings → Import & Export → Export, as Aegis (.JSON) | Use the password of Aegis, or the separate password for exports if you set one. |
+| 2FAS | Settings → 2FAS Backup → Export, as a `.2fas` file | You can set a password. If you did, use it. |
+| Ente Auth | Settings → Data → Export codes, as Encrypted or Plain text, not HTML | Use the password you set for the file, not the password of your Ente account. On a phone with too little memory, export again as plain text. |
+| Raivo | Settings → Export OTPs to ZIP archive | The `.zip` does not need to be unpacked. Use the master password of Raivo, not the passcode. |
+| Proton Authenticator | Settings → Export, as a `.json` file | You can set a password. If you did, use it. |
+| Bitwarden | Settings → Vault → Export vault (or Export vault to a file), format `.json` (Password protected) | Use the password you set for the file, not your master password. For Bitwarden Authenticator: Settings → Export, `.json`. The format Account restricted is not read. |
+| Stratum | Menu → Back up → Back up to encrypted file | Use the password you set for the file, or the password of Stratum itself. |
+| andOTP | Menu → Backup, Plain-text or Encrypted, not OpenPGP | Create the backup and save the file. |
+| FreeOTP+ | Three dots → Export → FreeOTP+ JSON | Choose Export decrypted if it asks: an encrypted one cannot be read. |
+| A list of links | A `.txt` file with one `otpauth://` link on each line | |
+| Beebeeb 2FA backup file | A backup file made in this app | Use the password you chose when you made the backup. |
+
+Codes that use Steam's own kind, another algorithm or number of digits, or that have no usable setup key are skipped and listed. Try one code at its service before you delete the other app. An export without a password can be read by anyone who finds it: delete it when you are done. Pictures of QR codes hold your setup keys: delete them too.
 
 ## How your codes are kept safe
 
@@ -75,7 +104,7 @@ the crate `beebeeb-otp`, at the revision that `CORE_REV` names; it is not on cor
 | `ios/` | iPhone app, AutoFill extension and widget (SwiftUI; the Xcode project is generated from `ios/project.yml`) |
 | `android/` | Android app (Kotlin, Jetpack Compose) |
 | `scripts/` | fetch core and build it for each platform |
-| `CORE_REV` | the revision of core the apps are built against |
+| `CORE_REV` | the revision of core the Android app is built with; for the iPhone app see [BUILD-APPLE.md](BUILD-APPLE.md) |
 
 ```mermaid
 flowchart LR
@@ -105,4 +134,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[AGPL-3.0-or-later](LICENSE). Copyright (C) 2026 Initlabs B.V.
+[AGPL-3.0-or-later](LICENSE). Copyright (C) 2026 - 2027 Initlabs B.V.

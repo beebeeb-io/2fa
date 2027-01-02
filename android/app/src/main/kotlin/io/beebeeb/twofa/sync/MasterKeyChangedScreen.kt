@@ -3,9 +3,11 @@ package io.beebeeb.twofa.sync
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -36,6 +38,10 @@ fun MasterKeyChangedScreen(app: AppModel, nav: Nav) {
     val who by app.gate.who.collectAsStateWithLifecycle()
     var asking by rememberSaveable { mutableStateOf(false) }
     var proving by rememberSaveable { mutableStateOf(false) }
+    var again by rememberSaveable { mutableStateOf(false) }
+    // Somebody can leave this page, or turn the phone, while the server is asked. Then nothing here can ask again, and the message says it.
+    val left = remember { booleanArrayOf(false) }
+    DisposableEffect(Unit) { onDispose { left[0] = true } }
     val busy by app.sync.removing.collectAsStateWithLifecycle()
 
     val over = who is Who.SignedOut || view?.sync?.let { sync ->
@@ -79,6 +85,7 @@ fun MasterKeyChangedScreen(app: AppModel, nav: Nav) {
                 ADialogAction(stringResource(R.string.common_cancel)) { asking = false },
                 ADialogAction(stringResource(R.string.settings_key_ask_action), danger = true) {
                     asking = false
+                    again = false
                     proving = true
                 },
             ),
@@ -87,9 +94,20 @@ fun MasterKeyChangedScreen(app: AppModel, nav: Nav) {
     if (proving) {
         app.gate.Confirm(
             title = stringResource(R.string.settings_key_proof),
+            again = again,
             onToken = { token ->
                 proving = false
-                app.viewModelScope.launch { if (app.removeFromAccount(token, sendAgain = true)) nav.back() }
+                app.viewModelScope.launch {
+                    when (app.removeFromAccount(token, sendAgain = true)) {
+                        RemoveResult.Done -> nav.back()
+                        // The proof was too old or used already: ask again for the same choice. A second refusal is an ordinary error.
+                        RemoveResult.ProofIsOver -> if (again || left[0]) app.sayFailed() else {
+                            again = true
+                            proving = true
+                        }
+                        RemoveResult.SignedOut, RemoveResult.Offline, RemoveResult.Frozen, RemoveResult.Failed -> Unit
+                    }
+                }
             },
             onCancel = { proving = false },
         )

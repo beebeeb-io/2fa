@@ -29,7 +29,7 @@ import io.beebeeb.twofa.Nav
 import io.beebeeb.twofa.PhoneValues
 import io.beebeeb.twofa.R
 import io.beebeeb.twofa.ui.LocalMessages
-import io.beebeeb.twofa.vault.rememberCodes
+import io.beebeeb.twofa.vault.KeepCodes
 import io.beebeeb.twofa.vault.rememberNow
 import java.text.Normalizer
 import uniffi.beebeeb_uniffi.OtpItem
@@ -39,10 +39,10 @@ import uniffi.beebeeb_uniffi.OtpItem
 fun SearchScreen(app: AppModel, nav: Nav) {
     val list by app.list.collectAsStateWithLifecycle()
     val phoneNow by app.phone.collectAsStateWithLifecycle()
-    val marks by app.marks.collectAsStateWithLifecycle()
+    val marks = app.marks.collectAsStateWithLifecycle()
     val phone = phoneNow ?: PhoneValues()
     val now = rememberNow()
-    val codes by rememberCodes(app.vault, now)
+    KeepCodes(app.vault, app.codes, now)
 
     var text by rememberSaveable { mutableStateOf("") }
     var menuOf by rememberSaveable { mutableStateOf<String?>(null) }
@@ -52,10 +52,16 @@ fun SearchScreen(app: AppModel, nav: Nav) {
     var recent by remember { mutableStateOf(app.phone.value?.copiedLast.orEmpty()) }
     LaunchedEffect(query.isEmpty()) { recent = app.phone.value?.copiedLast.orEmpty() }
 
-    val items = remember(list, query, recent) {
-        if (query.isEmpty()) recent.mapNotNull { list?.findAny(it) } else list?.found(query, list?.all.orEmpty()).orEmpty()
+    // The searchable text of every code, own and from Pass, made once per list; a key press only compares.
+    val fields = remember(list) {
+        (list?.all.orEmpty() + list?.fromPass.orEmpty()).associate { item ->
+            item.id to listOf(item.service, item.account, item.note, list?.group(item.groupId)?.name.orEmpty()).map(::plain)
+        }
     }
-    val fromPass = remember(list, query) { if (query.isEmpty()) emptyList() else list?.found(query, list?.fromPass.orEmpty()).orEmpty() }
+    val items = remember(list, query, recent, fields) {
+        if (query.isEmpty()) recent.mapNotNull { list?.findAny(it) } else list?.found(query, list?.all.orEmpty(), fields).orEmpty()
+    }
+    val fromPass = remember(list, query, fields) { if (query.isEmpty()) emptyList() else list?.found(query, list?.fromPass.orEmpty(), fields).orEmpty() }
     val own = remember(list) { list?.all.orEmpty().mapTo(mutableSetOf()) { it.id } }
     val nothing = query.isNotEmpty() && items.isEmpty() && fromPass.isEmpty() && list != null
     val rows = rememberLazyListState()
@@ -82,13 +88,21 @@ fun SearchScreen(app: AppModel, nav: Nav) {
                 if (query.isEmpty() && items.isNotEmpty()) item(key = "copied") { AHeading(stringResource(R.string.codes_copied_last)) }
                 itemsIndexed(items, key = { _, item -> item.id }) { i, item ->
                     CodeItem(
-                        app, item, codes, marks, now, phone,
+                        app, item, marks, now,
+                        hide = phone.hideCodes,
+                        showNext = phone.showNext,
                         line = i > 0,
                         onMore = if (item.id in own) ({ menuOf = item.id }) else null,
                         onHold = if (item.id in own) ({ menuOf = item.id }) else null,
                     )
                 }
-                passSection(app, fromPass, codes, marks, now, phone, first = items.isEmpty(), explained = false)
+                passSection(
+                    app, fromPass, marks, now,
+                    hide = phone.hideCodes,
+                    showNext = phone.showNext,
+                    first = items.isEmpty(),
+                    explained = false,
+                )
             }
         }
     }
@@ -96,12 +110,12 @@ fun SearchScreen(app: AppModel, nav: Nav) {
     menuOf?.let { list?.find(it) }?.let { item -> CodeMenuSheet(app, nav, item, onDismiss = { menuOf = null }) }
 }
 
-/** Those of [items] with every word of [query] somewhere in the service, the account, the note or the name of the group, with or without accents. */
-private fun CodeList.found(query: String, items: List<OtpItem>): List<OtpItem> {
+/** Those of [items] with every word of [query] somewhere in their fields, with or without accents. */
+private fun CodeList.found(query: String, items: List<OtpItem>, fields: Map<String, List<String>>): List<OtpItem> {
     val words = plain(query).split(' ').filter { it.isNotEmpty() }
     return items.filter { item ->
-        val fields = listOf(item.service, item.account, item.note, group(item.groupId)?.name.orEmpty()).map(::plain)
-        words.all { word -> fields.any { word in it } }
+        val itemFields = fields[item.id].orEmpty()
+        words.all { word -> itemFields.any { word in it } }
     }
 }
 

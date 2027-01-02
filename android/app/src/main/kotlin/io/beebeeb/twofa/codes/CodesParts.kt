@@ -13,6 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LongState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,21 +46,25 @@ import io.beebeeb.kit.AkTone
 import io.beebeeb.twofa.AppModel
 import io.beebeeb.twofa.CodesBanner
 import io.beebeeb.twofa.Marks
+import io.beebeeb.twofa.of
 import io.beebeeb.twofa.Nav
-import io.beebeeb.twofa.PhoneValues
 import io.beebeeb.twofa.R
 import io.beebeeb.twofa.Route
 import io.beebeeb.twofa.account.Who
+import io.beebeeb.twofa.settings.HelpTopic
+import io.beebeeb.twofa.sync.isOffline
 import io.beebeeb.twofa.ui.CodeRow
 import io.beebeeb.twofa.ui.Proof
 import io.beebeeb.twofa.ui.RowLine
 import io.beebeeb.twofa.vault.CantOpen
-import io.beebeeb.twofa.vault.LiveCode
+import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import uniffi.beebeeb_uniffi.OtpGroup
 import uniffi.beebeeb_uniffi.OtpItem
+import uniffi.beebeeb_uniffi.OtpPassOutcome
+import uniffi.beebeeb_uniffi.OtpSyncOutcome
 
 /**
  * One code in the list or in the search. [line]: the thin line above it; [full]: from edge to edge, where the favorites end. Without [onMore]
@@ -67,23 +74,25 @@ import uniffi.beebeeb_uniffi.OtpItem
 internal fun CodeItem(
     app: AppModel,
     item: OtpItem,
-    codes: Map<String, LiveCode>,
-    marks: Marks,
+    marks: State<Marks>,
     now: LongState,
-    phone: PhoneValues,
+    hide: Boolean,
+    showNext: Boolean,
     line: Boolean,
     onMore: (() -> Unit)?,
     onHold: (() -> Unit)?,
     full: Boolean = false,
 ) {
+    val code = remember(app, item.id) { app.codes.of(item.id) }
+    val mark by remember(item.id, marks) { derivedStateOf { marks.value.of(item.id) } }
     Box(Modifier.fillMaxWidth().padding(top = if (full) PART_GAP else 0.dp)) {
         CodeRow(
             item = item,
-            codes = codes,
-            marks = marks,
+            code = code,
+            mark = mark,
             now = now,
-            hide = phone.hideCodes,
-            showNext = phone.showNext,
+            hide = hide,
+            showNext = showNext,
             onTap = { app.tap(item, onScreen = it) },
             onNewCounterCode = { app.newCounterCode(item) },
             onMore = onMore,
@@ -127,6 +136,14 @@ internal fun BannerAbove(app: AppModel, nav: Nav, banner: CodesBanner, proof: Pr
         CodesBanner.NoBackup -> ABanner(
             title = null,
             text = stringResource(R.string.codes_banner_backup),
+            icon = AkIcon.Phone,
+            actionKind = ABtnKind.Outline,
+            action = ATextAction(stringResource(R.string.codes_banner_backup_action), onClick = backUp),
+            onClose = app::closeBackupBanner,
+        )
+        is CodesBanner.BackupBehind -> ABanner(
+            title = null,
+            text = pluralStringResource(R.plurals.codes_banner_behind, banner.codes, banner.codes),
             icon = AkIcon.Phone,
             actionKind = ABtnKind.Outline,
             action = ATextAction(stringResource(R.string.codes_banner_backup_action), onClick = backUp),
@@ -188,6 +205,7 @@ internal fun ColumnScope.NoCodes(app: AppModel, nav: Nav, getting: Boolean, canS
         title = stringResource(if (getting) R.string.codes_empty_getting else R.string.codes_empty_title),
         text = stringResource(R.string.codes_empty_text),
         action = { ABtn(stringResource(R.string.codes_add_scan), { go(Route.Scanner()) }, icon = AkIcon.Scan) },
+        second = if (getting) null else ATextAction(stringResource(R.string.codes_empty_help)) { go(Route.HelpPage(HelpTopic.FirstCode.name)) },
     )
     Spacer(Modifier.weight(1f))
     AList {
@@ -207,6 +225,15 @@ internal fun ColumnScope.NoCodes(app: AppModel, nav: Nav, getting: Boolean, canS
                 sub = stringResource(R.string.codes_add_restore_sub),
                 wrap = true,
                 onClick = { go(Route.Restore) },
+            )
+        }
+        item {
+            ARow(
+                stringResource(R.string.codes_add_key),
+                lead = ALead.Tile(AkIcon.Key),
+                sub = stringResource(R.string.codes_empty_key_sub),
+                wrap = true,
+                onClick = { go(Route.EnterKey) },
             )
         }
     }
@@ -280,8 +307,16 @@ internal fun PullToSync(app: AppModel, content: @Composable () -> Unit) {
                 try {
                     // Side by side. What is off does nothing.
                     coroutineScope {
-                        launch { app.sync.run() }
-                        launch { app.pass.run() }
+                        val sync = async { app.sync.run() }
+                        val pass = async { app.pass.run() }
+                        val syncEnd = sync.await()
+                        val passEnd = pass.await()
+                        val syncOff = syncEnd?.isOffline == true
+                        val passOff = passEnd is OtpPassOutcome.Trouble && passEnd.code == "offline"
+                        // An error of either kind brought nothing in.
+                        val brought = (syncEnd != null && syncEnd !is OtpSyncOutcome.Trouble) || (passEnd != null && passEnd !is OtpPassOutcome.Trouble)
+                        // Without internet and nothing came in, a pull says so once.
+                        if ((syncOff || passOff) && !brought) app.say(R.string.settings_sync_later)
                     }
                     // Without internet the answer is there at once; the ring has to be seen to go away again.
                     delay(SEEN)

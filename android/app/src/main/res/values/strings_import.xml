@@ -3,11 +3,17 @@
 <resources>
     <!-- From which app -->
     <string name="import_from">Import from another app</string>
+    <string name="import_more">More apps</string>
     <string name="import_google">Google Authenticator</string>
     <string name="import_aegis">Aegis</string>
     <string name="import_twofas">2FAS</string>
     <string name="import_ente">Ente Auth</string>
     <string name="import_raivo">Raivo</string>
+    <string name="import_proton">Proton Authenticator</string>
+    <string name="import_bitwarden">Bitwarden</string>
+    <string name="import_stratum">Stratum</string>
+    <string name="import_andotp">andOTP</string>
+    <string name="import_freeotp">FreeOTP+</string>
     <string name="import_links">A list of links</string>
     <string name="import_links_kind">otpauth, .txt</string>
     <string name="import_backup_file">Beebeeb 2FA backup file</string>
@@ -26,25 +32,45 @@
     <string name="import_ente_2">Choose Encrypted or Plain text, not HTML, and save the file.</string>
     <string name="import_raivo_1">Open Raivo. Go to Settings, then Export OTPs to ZIP archive.</string>
     <string name="import_raivo_2">Save the .zip file. You don\'t need to unpack it.</string>
+    <string name="import_proton_1">Open Proton Authenticator. Go to Settings, then Export.</string>
+    <string name="import_proton_2">Set a password if you like, and save the .json file.</string>
+    <string name="import_bitwarden_1">Open Bitwarden, the password manager. Go to Settings, then Vault, then Export vault. If it asks, choose Export vault to a file.</string>
+    <string name="import_bitwarden_2">Choose the format .json (Password protected) and a password for the file, and save it. With plain .json anyone who finds the file can read your passwords: delete it right after the import.</string>
+    <string name="import_stratum_1">Open Stratum. Open the menu, then tap Back up, then Back up to encrypted file.</string>
+    <string name="import_stratum_2">Save the file. If Stratum asks for a password, choose one and remember it.</string>
+    <string name="import_andotp_1">Open andOTP. Open the menu, then tap Backup.</string>
+    <string name="import_andotp_2">Choose Plain-text or Encrypted, not OpenPGP. Tap Create backup and save the file.</string>
+    <string name="import_freeotp_1">Open FreeOTP+. Tap the three dots, then Export, then FreeOTP+ JSON.</string>
+    <string name="import_freeotp_2">If it asks, choose Export decrypted: we can\'t read an encrypted one. Save the .json file.</string>
     <string name="import_links_1">A text file with one otpauth:// link on each line.</string>
-    <string name="import_other_phone">Is the app on another phone? Send the file to this one.</string>
+    <string name="import_other_phone">Can the app share the file? Choose Beebeeb 2FA there, and the file opens here. Is the app on another phone? Send the file to this one.</string>
+    <!-- For a file of plain text: this app is not in the list of apps to share that with. -->
+    <string name="import_other_phone_text">Is the app on another phone? Send the file to this one.</string>
+    <string name="import_bitwarden_3">Are your codes in Bitwarden Authenticator? Go to Settings there, then Export, and choose .json.</string>
     <string name="import_delete_file">An export without a password can be read by anyone who finds it. Delete it when you\'re done.</string>
     <string name="import_delete_pictures">These pictures hold your setup keys. Delete them when you\'re done.</string>
     <string name="import_scan">Scan the QR codes</string>
     <string name="import_pictures">From pictures</string>
     <string name="import_choose">Choose the file</string>
     <string name="import_opening">Opening the file…</string>
+    <plurals name="import_shared_left">
+        <item quantity="one">1 of the files you shared isn\'t read. Share it again after this.</item>
+        <item quantity="other">%d of the files you shared aren\'t read. Share them again after this.</item>
+    </plurals>
 
     <!-- The password of a file -->
     <string name="import_password">Password</string>
     <string name="import_password_aegis">Use the password of Aegis, or the separate password for exports if you set one.</string>
     <string name="import_password_file">Use the password you set when you made this file.</string>
+    <string name="import_password_shared">Use the password you set when you made this file. Didn\'t you set one? Then it is the password of the app that made it.</string>
+    <string name="import_password_bitwarden">Use the password you set when you made this file. It is not your master password.</string>
     <string name="import_password_ente">Use the password you set when you made this file. It is not the password of your Ente account.</string>
     <string name="import_password_raivo">Use the master password of Raivo, not the passcode.</string>
+    <string name="import_password_stratum">Use the password you set when you made this file, or the password of Stratum itself.</string>
     <string name="import_password_backup">The password you chose when you made this backup.</string>
     <string name="import_password_wrong">That password doesn\'t open this file.</string>
     <string name="import_open">Open</string>
-    <string name="import_memory">This phone has too little memory to open this file. Export again in Ente Auth as plain text.</string>
+    <string name="import_memory">This phone has too little memory to open this file. Export again without a password, and delete that file right after the import.</string>
 
     <!-- What is in it -->
     <string name="import_title">Import</string>
@@ -123,7 +149,7 @@
 
     <!-- A file that can't be used -->
     <string name="import_failed">We can\'t read this file</string>
-    <string name="import_failed_unknown">Choose the export of Google Authenticator, Aegis, 2FAS, Ente Auth or Raivo, or a list of otpauth links.</string>
+    <string name="import_failed_unknown">Choose the export of Google Authenticator, Aegis, 2FAS, Ente Auth, Raivo, Proton Authenticator, Bitwarden, Stratum, andOTP or FreeOTP+, or a list of otpauth links. From FreeOTP+ we read only a file without a password. From Bitwarden also one with a password, but not the one it calls Account restricted.</string>
     <string name="import_failed_damaged">This file is damaged.</string>
     <string name="import_failed_large">This file is too large to be an export.</string>
     <string name="import_failed_empty">There are no codes in this file.</string>

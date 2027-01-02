@@ -73,6 +73,21 @@
     <string name="settings_licenses_core">In core</string>
 
     <!-- Help -->
+    <string name="settings_help_first">Your first code</string>
+    <string name="settings_help_first_text">A service such as your email, your bank or a shop gives you a QR code or a setup key once. This app keeps it and makes a new code from it all the time.</string>
+    <string name="settings_help_first_where_head">Where to find the QR code</string>
+    <string name="settings_help_first_where_find">Sign in to the service on its website or in its app. Look in the settings of your account for Security, and there for Two-factor authentication, 2-Step Verification or Authenticator app.</string>
+    <string name="settings_help_first_where_choose">If it asks how you want to get your codes, choose an authenticator app. If it only names Google Authenticator, choose that: Beebeeb 2FA makes the same codes.</string>
+    <string name="settings_help_first_other_head">The QR code is on another screen</string>
+    <string name="settings_help_first_other">Tap Scan a QR code and point the camera at it. Once you have codes, you find it behind the plus button.</string>
+    <string name="settings_help_first_same_head">The QR code is on this phone</string>
+    <string name="settings_help_first_same_open">Is there a button to open it in an authenticator app? Tap that, and the code comes in here.</string>
+    <string name="settings_help_first_same_picture">Otherwise take a screenshot of the QR code. Tap Scan a QR code here, then From a picture, and choose the screenshot. Delete it when the code is in: it holds your setup key.</string>
+    <string name="settings_help_first_nokey_head">No QR code, or it doesn\'t scan</string>
+    <string name="settings_help_first_nokey">Most services also show the setup key as text, often behind a link such as “Can\'t scan it?”. Tap Enter a setup key here, and paste it. Once you have codes, you find that behind the plus button too.</string>
+    <string name="settings_help_first_finish_head">Finish at the service</string>
+    <string name="settings_help_first_finish_digits">The service asks for the 6 digits you see here. Type them there: only then is two-factor authentication on.</string>
+    <string name="settings_help_first_finish_backup">It often gives you backup codes as well. Keep them somewhere other than on this phone. With one of them you get in when you don\'t have your phone.</string>
     <string name="settings_help_accepted">A code isn\'t accepted</string>
     <string name="settings_help_accepted_clock">A code depends on the time on your phone. When the clock is wrong, a service doesn\'t accept the code.</string>
     <string name="settings_help_accepted_automatic">Set the time to automatic in the settings of your phone, under Date and time. Then try the next code.</string>
@@ -101,7 +116,7 @@
     <string name="settings_help_lost">I lost my phone</string>
     <string name="settings_help_lost_sync_head">Sync was on</string>
     <string name="settings_help_lost_sync">Install Beebeeb 2FA on another phone and sign in to your Beebeeb account. Your codes come back.</string>
-    <string name="settings_help_lost_words">Does your Beebeeb account ask for a code that was only on the lost phone? Then use your master key, the 12 words you wrote down.</string>
+    <string name="settings_help_lost_words">Does your Beebeeb account ask for a code that was only on the lost phone? Then use one of the backup codes you saved when you turned on two-factor authentication for your Beebeeb account. Your 12 words don\'t replace that code.</string>
     <string name="settings_help_lost_file_head">You have a backup file</string>
     <string name="settings_help_lost_file">Install Beebeeb 2FA on another phone, choose Restore a backup file, and enter the password of the file. We can\'t reset that password.</string>
     <string name="settings_help_lost_nothing_head">You have neither</string>
@@ -122,7 +137,7 @@
     <string name="settings_help_see_file_head">Your backup file</string>
     <string name="settings_help_see_file">We can\'t open it. You choose where it is kept, and it only opens with your password.</string>
     <string name="settings_help_see_check_head">Check it yourself</string>
-    <string name="settings_help_see_check">The source code of this app is public. You find it under About.</string>
+    <string name="settings_help_see_check">The code of this app is public, and so are the parts that lock your codes and show the pages for your Beebeeb account. You find it under About.</string>
 
     <!-- Sync -->
     <string name="settings_sync_out_title">Your codes on your other phone</string>
@@ -141,7 +156,7 @@
     <string name="settings_sync_later">No internet. Codes work as always; changes sync later.</string>
     <string name="settings_sync_not_open">Sync isn\'t open for your account yet. Your codes work as always.</string>
     <string name="settings_sync_frozen">Your account is frozen. Your codes work as always, but changes don\'t sync until it is opened again.</string>
-    <string name="settings_sync_no_plan">Changes don\'t sync with your plan right now. Your codes stay on your account and on this phone.</string>
+    <string name="settings_sync_no_plan">Sync comes with a Beebeeb plan. Your codes work as always on this phone.</string>
     <string name="settings_sync_plan_action">See your plan</string>
     <string name="settings_sync_limit">Your account holds 5,000 codes, the most it can. Empty the Trash to sync new ones.</string>
     <string name="settings_sync_details">Details</string>
@@ -153,7 +168,7 @@
     <string name="settings_sync_remove_text">They stay on this phone. Your other phones ask what to do with theirs.</string>
     <string name="settings_remove">Remove</string>
     <plurals name="settings_sync_other_title">
-        <item quantity="one">Add %1$,d code to %2$s?</item>
+        <item quantity="one">Add this code to %2$s?</item>
         <item quantity="other">Add these %1$,d codes to %2$s?</item>
     </plurals>
     <string name="settings_sync_other_text">They were synced with another account before. After this they are on both.</string>

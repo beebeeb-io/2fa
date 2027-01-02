@@ -14,7 +14,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -22,7 +21,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -31,8 +29,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import io.beebeeb.kit.ADialog
-import io.beebeeb.kit.ADialogAction
 import io.beebeeb.kit.AOver
 import io.beebeeb.kit.Ak
 import io.beebeeb.twofa.account.GatePage
@@ -54,6 +50,7 @@ import io.beebeeb.twofa.detail.EditCodeScreen
 import io.beebeeb.twofa.detail.SetupKeyScreen
 import io.beebeeb.twofa.groups.AddToGroupScreen
 import io.beebeeb.twofa.groups.GroupsScreen
+import io.beebeeb.twofa.importing.HandedInScreen
 import io.beebeeb.twofa.importing.ImportDoneScreen
 import io.beebeeb.twofa.importing.ImportFailedScreen
 import io.beebeeb.twofa.importing.ImportFromScreen
@@ -132,6 +129,7 @@ private fun MainPages(app: AppModel) {
         page<Route.ImportSkipped>(controller) { nav, _ -> ImportSkippedScreen(app, nav) }
         page<Route.ImportDone>(controller) { nav, _ -> ImportDoneScreen(app, nav) }
         page<Route.ImportFailed>(controller) { nav, _ -> ImportFailedScreen(app, nav) }
+        page<Route.HandedIn>(controller) { nav, _ -> HandedInScreen(app, nav) }
 
         page<Route.Details>(controller) { nav, route -> DetailsScreen(app, nav, id = route.id) }
         page<Route.EditCode>(controller) { nav, route -> EditCodeScreen(app, nav, id = route.id) }
@@ -167,8 +165,26 @@ private fun MainPages(app: AppModel) {
 
     // After the NavHost: it has set the graph by now.
     CodeOverAccount(app)
-    ExportFromLink(app, controller)
+    Arriving(app, controller)
     val locked by app.gate.locked.collectAsStateWithLifecycle()
+    val openAdd = app.openAdd
+    LaunchedEffect(controller, locked, openAdd) {
+        if (locked || !openAdd) return@LaunchedEffect
+        // What is being made stays: a new code, a form, an import or an account page is never closed for this.
+        val busy = app.codeOver || controller.currentDestination.isAccount() ||
+            controller.holds<Route.CheckCode>() || controller.holds<Route.EnterKey>() || controller.holds<Route.EditCode>() ||
+            controller.holds<Route.ImportPassword>() || controller.holds<Route.ImportOverview>() || controller.holds<Route.MakeBackup>() ||
+            controller.holds<Route.EmptiedElsewhere>() || controller.holds<Route.MasterKeyChanged>() || controller.holds<Route.Leaving>()
+        if (busy) {
+            app.openAdd = false
+            return@LaunchedEffect
+        }
+        // "Add a code" on a widget: to the list, also from another tab or a page above it; CodesScreen opens the sheet.
+        controller.navigate(Route.Codes) {
+            popUpTo<Route.Codes> { inclusive = false }
+            launchSingleTop = true
+        }
+    }
     LaunchedEffect(controller, locked) {
         // Behind the lock nothing moves: a link waits for the person.
         if (!locked) app.routes.collect { route ->
@@ -205,55 +221,6 @@ private fun CodeOverAccount(app: AppModel) {
             }
         }
     }
-}
-
-/** An export link takes the place of what is open. When a new code or a form is open, the person is asked first. */
-@Composable
-private fun ExportFromLink(app: AppModel, controller: NavHostController) {
-    val here by controller.currentBackStackEntryAsState()
-    val found = app.exportLink ?: return
-    val place = here?.destination ?: return
-    if (app.codeOver || place.isAccount() || place.hasRoute<Route.EmptiedElsewhere>() || place.hasRoute<Route.Leaving>()) return
-    val newCode = controller.holds<Route.CheckCode>()
-    val other = controller.holds<Route.EnterKey>() || controller.holds<Route.EditCode>() || controller.holds<Route.ImportPassword>() ||
-        controller.holds<Route.ImportOverview>() || controller.holds<Route.MakeBackup>()
-    val open = {
-        app.exportLink = null
-        if (newCode || other) controller.popBackStack<Route.Codes>(inclusive = false)
-        // One part of an export: the scanner collects the rest, and says how many are in when it is open already.
-        val route = app.routeFor(found) ?: Route.Scanner(forImport = true)
-        if (route !is Route.Scanner || controller.currentDestination?.hasRoute<Route.Scanner>() != true) controller.navigate(route) { launchSingleTop = true }
-    }
-    if (!newCode && !other) {
-        LaunchedEffect(found) { open() }
-        return
-    }
-    val keep = {
-        app.exportLink = null
-        if (!controller.holds<Route.Scanner>()) {
-            app.drafts.scan = null
-            app.drafts.parts = null
-        }
-    }
-    ADialog(
-        title = stringResource(if (newCode) R.string.add_unsaved_title else R.string.common_link_close_title),
-        text = stringResource(if (newCode) R.string.add_unsaved_text else R.string.common_link_close_text),
-        onDismiss = keep,
-        actions = listOf(
-            ADialogAction(stringResource(R.string.common_cancel), onClick = keep),
-            ADialogAction(stringResource(if (newCode) R.string.add_unsaved_drop else R.string.add_close), danger = true, onClick = open),
-        ),
-    )
-}
-
-private fun NavDestination?.isAccount(): Boolean =
-    this != null && (hasRoute<Route.Account>() || hasRoute<Route.SignIn>())
-
-private inline fun <reified T : Route> NavHostController.holds(): Boolean = try {
-    getBackStackEntry<T>()
-    true
-} catch (_: IllegalArgumentException) {
-    false
 }
 
 private class OverForm : ViewModel(), ViewModelStoreOwner {

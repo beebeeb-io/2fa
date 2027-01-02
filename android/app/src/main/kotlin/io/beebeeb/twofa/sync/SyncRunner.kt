@@ -1,12 +1,10 @@
 package io.beebeeb.twofa.sync
 
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.Network
-import android.os.Build
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import io.beebeeb.account.asksToConfirm
 import io.beebeeb.twofa.PhoneSettings
 import io.beebeeb.twofa.account.AccountGate
 import io.beebeeb.twofa.account.CannotReach
@@ -20,7 +18,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,9 +39,9 @@ import uniffi.beebeeb_uniffi.OtpSyncStep
 
 /**
  * How emptying the account ended. [SignedOut]: the session is over, or it is not of the account these codes sync with. [Frozen]: the account
- * takes no changes, also not this one.
+ * takes no changes, also not this one. [ProofIsOver]: the proof was used already or too old; nothing was done on the account, so ask again.
  */
-enum class RemoveResult { Done, SignedOut, Offline, Frozen, Failed }
+enum class RemoveResult { Done, SignedOut, Offline, Frozen, ProofIsOver, Failed }
 
 /**
  * Decides when to sync; what a sync does is core's. It runs when the app comes to the front, 2 seconds after a change, when the network is
@@ -90,7 +87,7 @@ class SyncRunner(
 
     private suspend fun whileInFront(gate: AccountGate) = withContext(Dispatchers.Default) {
         launch { gate.recordsChanged.collect { run() } }
-        launch { networkBack { launch { run() } } }
+        launch { networkBack(context) { launch { run() } } }
         while (true) {
             run()
             delay(EVERY)
@@ -260,6 +257,7 @@ class SyncRunner(
                         gate().refused(answer)
                         return RemoveResult.SignedOut
                     }
+                    if (asksToConfirm(answer)) return RemoveResult.ProofIsOver
                     if (answer.status.toInt() == 403 && "account_frozen" in answer.bodyJson) return RemoveResult.Frozen
                     vault.read { open -> open.removedFromAccount(it.masterKey, answer, sendAgain) }
                     return RemoveResult.Done
@@ -278,44 +276,6 @@ class SyncRunner(
         false
     } catch (_: VaultClosed) {
         false
-    }
-
-    /** Calls [onBack] when the phone gets a connection it may use, until it is cancelled. The first answer of Android is about now, not about coming back. */
-    private suspend fun networkBack(onBack: () -> Unit) {
-        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return
-        val callback = object : ConnectivityManager.NetworkCallback() {
-            // Null without a network, and also while Android still blocks it for this app.
-            private var known = manager.activeNetwork
-
-            override fun onAvailable(network: Network) {
-                // From Android 10 on onBlockedStatusChanged always follows at once, and says whether the app may use it.
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) free(network)
-            }
-
-            /** On Android 15 and later an app that has just come to the front has a blocked network first, and a free one a moment later. */
-            override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
-                if (blocked) known = null else free(network)
-            }
-
-            override fun onLost(network: Network) {
-                known = null
-            }
-
-            private fun free(network: Network) {
-                if (network != known) onBack()
-                known = network
-            }
-        }
-        try {
-            manager.registerDefaultNetworkCallback(callback)
-        } catch (_: RuntimeException) {
-            return
-        }
-        try {
-            awaitCancellation()
-        } finally {
-            manager.unregisterNetworkCallback(callback)
-        }
     }
 
     private companion object {

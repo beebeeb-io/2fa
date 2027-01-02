@@ -44,8 +44,8 @@ import io.beebeeb.twofa.ui.LocalMessages
 import io.beebeeb.twofa.ui.Tabs
 import io.beebeeb.twofa.ui.rememberProof
 import io.beebeeb.twofa.vault.CantOpen
+import io.beebeeb.twofa.vault.KeepCodes
 import io.beebeeb.twofa.vault.VaultState
-import io.beebeeb.twofa.vault.rememberCodes
 import io.beebeeb.twofa.vault.rememberNow
 import kotlinx.coroutines.launch
 import uniffi.beebeeb_uniffi.OtpSyncOutcome
@@ -58,7 +58,7 @@ fun CodesScreen(app: AppModel, nav: Nav) {
     val known by app.list.collectAsStateWithLifecycle()
     val view by app.view.collectAsStateWithLifecycle()
     val phoneNow by app.phone.collectAsStateWithLifecycle()
-    val marks by app.marks.collectAsStateWithLifecycle()
+    val marks = app.marks.collectAsStateWithLifecycle()
     val banner by app.banner.collectAsStateWithLifecycle()
     val hasNote by app.gate.hasNote.collectAsStateWithLifecycle()
     val who by app.gate.who.collectAsStateWithLifecycle()
@@ -70,7 +70,8 @@ fun CodesScreen(app: AppModel, nav: Nav) {
     val proof = rememberProof(app)
 
     val now = rememberNow()
-    val codes by rememberCodes(app.vault, now)
+    KeepCodes(app.vault, app.codes, now)
+    val added by remember(marks) { derivedStateOf { marks.value.added } }
 
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val groups = list?.groups.orEmpty()
@@ -99,14 +100,35 @@ fun CodesScreen(app: AppModel, nav: Nav) {
 
     val hasOwn = closed == null && list != null && list.all.isNotEmpty()
     val hasCodes = hasOwn || closed == null && list != null && list.fromPass.isNotEmpty()
+
+    // What another app shared opens over the list. What comes of it is on the list, not behind a sheet.
+    val shared = app.handed
+    LaunchedEffect(shared) {
+        if (shared != null) {
+            adding = false
+            menuOf = null
+        }
+    }
+
+    // "Add a code" on a widget: the add sheet opens over the list, also when there are no codes yet. A vault that can't be opened drops it.
+    LaunchedEffect(app.openAdd, closed, list) {
+        if (!app.openAdd) return@LaunchedEffect
+        when {
+            closed != null -> app.openAdd = false
+            list != null -> {
+                app.openAdd = false
+                adding = true
+            }
+        }
+    }
     val asList = hasCodes && (favorites.isNotEmpty() || rest.isNotEmpty() || fromPass.isNotEmpty())
     val rows = rememberLazyListState()
     val page = rememberScrollState()
     val under by remember { derivedStateOf { rows.canScrollBackward } }
 
     // A code that was just saved is brought into sight.
-    LaunchedEffect(marks.added, list, group) {
-        val id = marks.added ?: return@LaunchedEffect
+    LaunchedEffect(added, list, group) {
+        val id = added ?: return@LaunchedEffect
         val item = list?.find(id) ?: return@LaunchedEffect
         // A link can have opened over a sheet. The new code is on the list, not behind that.
         adding = false
@@ -198,20 +220,20 @@ fun CodesScreen(app: AppModel, nav: Nav) {
                         }
                     }
                     if (favorites.isNotEmpty()) {
-                        item(key = "favorites") { AHeading(stringResource(R.string.codes_favorites), first = banner == null && !hasNote && !phone.hideCodes) }
+                        item(key = "favorites", contentType = LIST_HEADING) { AHeading(stringResource(R.string.codes_favorites), first = banner == null && !hasNote && !phone.hideCodes) }
                     }
-                    itemsIndexed(favorites, key = { _, item -> item.id }) { i, item ->
+                    itemsIndexed(favorites, key = { _, item -> item.id }, contentType = { _, _ -> LIST_CODE }) { i, item ->
                         CodeItem(
-                            app, item, codes, marks, now, phone,
+                            app, item, marks, now, phone.hideCodes, phone.showNext,
                             line = i > 0,
                             onMore = { menuOf = item.id },
                             onHold = { nav.go(Route.Arrange(item.id)) },
                         )
                     }
-                    itemsIndexed(rest, key = { _, item -> item.id }) { i, item ->
+                    itemsIndexed(rest, key = { _, item -> item.id }, contentType = { _, _ -> LIST_CODE }) { i, item ->
                         val afterFavorites = i == 0 && favorites.isNotEmpty()
                         CodeItem(
-                            app, item, codes, marks, now, phone,
+                            app, item, marks, now, phone.hideCodes, phone.showNext,
                             line = i > 0 || afterFavorites,
                             full = afterFavorites,
                             onMore = { menuOf = item.id },
@@ -219,7 +241,7 @@ fun CodesScreen(app: AppModel, nav: Nav) {
                         )
                     }
                     passSection(
-                        app, fromPass, codes, marks, now, phone,
+                        app, fromPass, marks, now, phone.hideCodes, phone.showNext,
                         first = favorites.isEmpty() && rest.isEmpty() && banner == null && !hasNote && !phone.hideCodes,
                         explained = true,
                     )

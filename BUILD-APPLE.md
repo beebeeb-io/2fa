@@ -6,6 +6,12 @@ The account screens come from [apple-kit](https://github.com/beebeeb-io/apple-ki
 
 Version 1.2.1 in the App Store was built with that package just before it became public. `APPLE_KIT_REV` names its first public revision, which has a few repairs more. The app in the store gets them with its next version.
 
+Until that next version, build the iPhone app from the revision below. `CORE_REV` on `main` is now the one of Android 1.4.0.
+
+```bash
+git checkout a88bf4b119f3938e2ef5c0ae1513ca2e19c8c576
+```
+
 ## What you need
 
 | Tool | Version | Check |
@@ -200,7 +206,7 @@ One script, three steps: `scripts/ios-release.sh archive|export|upload [--unsign
 git -C build/core-src rev-parse HEAD
 ```
 
-Put that in `CORE_REV`, run `scripts/build-apple.sh` again, and check that its line `core:` shows the same hash. The Android app is built from the same `CORE_REV`. The account package is pinned in the same way by `APPLE_KIT_REV`; check it out before you build.
+Put that in `CORE_REV`, run `scripts/build-apple.sh` again, and check that its line `core:` shows the same hash. The Android app reads the same `CORE_REV`. The account package is pinned in the same way by `APPLE_KIT_REV`; check it out before you build.
 
 To see whether a Release build compiles, without signing:
 

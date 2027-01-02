@@ -14,7 +14,7 @@ import uniffi.beebeeb_uniffi.OtpSource
 /** A code that is not saved yet. [fromLink]: another app wants to add it. */
 class NewCodeDraft(val code: OtpNewCode, val fromLink: Boolean = false)
 
-/** A file the person chose. [source]: the app they said it is from; null for a backup file of ours. [restore]: it was chosen to restore a backup. */
+/** A file the person chose. [source]: the app they said it is from; null for a backup file of ours, and for what another app shared. [restore]: it was chosen to restore a backup. */
 class PickedFile(val name: String, val bytes: ByteArray, val source: OtpSource?, val restore: Boolean)
 
 /** What was read from a file, a picture or the scanner. */
@@ -40,6 +40,9 @@ class Drafts {
     var imported by mutableStateOf<Imported?>(null)
     var failed by mutableStateOf<FileTrouble?>(null)
 
+    /** Files or pictures that another app shared, while the screen reads them. */
+    var handed by mutableStateOf<HandedOver?>(null)
+
     /** One scan for the scanner and the pictures together, so that the parts of an export may come from both. Null: none is going on. */
     var scan: OtpScan? = null
 
@@ -54,6 +57,7 @@ class Drafts {
         import = null
         imported = null
         failed = null
+        handed = null
         scan = null
         parts = null
     }

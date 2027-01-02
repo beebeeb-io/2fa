@@ -22,6 +22,7 @@
     <string name="codes_empty_getting">Getting your codes…</string>
     <string name="codes_empty_text">Scan the QR code a service shows when you turn on two-factor authentication.</string>
     <string name="codes_empty_sign_in">Sign in to get your codes from your other phone</string>
+    <string name="codes_empty_help">Where do I find the QR code?</string>
     <string name="codes_group_empty">No codes in %1$s</string>
     <string name="codes_group_add">Add codes</string>
 
@@ -30,6 +31,7 @@
     <string name="codes_add_scan">Scan a QR code</string>
     <string name="codes_add_picture">From a picture</string>
     <string name="codes_add_key">Enter a setup key</string>
+    <string name="codes_empty_key_sub">When you can\'t scan the QR code</string>
     <string name="codes_add_import">Import from another app</string>
     <string name="codes_add_import_sub">Google Authenticator, Aegis, 2FAS and more</string>
     <string name="codes_add_restore">Restore a backup file</string>
@@ -53,6 +55,10 @@
     <!-- Banners -->
     <string name="codes_banner_backup">Your codes are only on this phone. Make a backup file, or turn on sync.</string>
     <string name="codes_banner_backup_action">Back up</string>
+    <plurals name="codes_banner_behind">
+        <item quantity="one">1 code is new or changed since your last backup file.</item>
+        <item quantity="other">%d codes are new or changed since your last backup file.</item>
+    </plurals>
     <string name="codes_banner_own">The code for your Beebeeb account is only in here. If you lose this phone, you need your master key (12 words) to get in. Make a backup file you can reach without this phone.</string>
     <string name="codes_make_backup">Make a backup file</string>
     <string name="codes_banner_signed_out">Sync is paused: sign in again.</string>

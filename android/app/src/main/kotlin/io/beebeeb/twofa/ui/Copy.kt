@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Copies a code or a setup key: marked as sensitive, so that Android hides it in its preview, and off the clipboard after 30 seconds.
+ * The shared account pages copy through here too ([copyForAccount]).
  *
  * While the app is in front a timer is enough. When the person goes on to the other app, which is what a code is copied for, Android freezes
  * this app within seconds and the timer with it. [CopyService], a foreground service of Android's kind "short service", keeps it running
@@ -86,7 +87,14 @@ class Copy(private val app: Context, private val scope: CoroutineScope) {
     }
 
     /** False when Android refuses, for example because the owner of the phone switched the clipboard off. */
-    fun copy(text: String): Boolean {
+    fun copy(text: String): Boolean = copy(text, CLEAR_AFTER)
+
+    /** The 12 words, a key or backup codes of the account: those pages say 60 seconds. Here they also go when the person went on to another app. */
+    fun copyForAccount(text: String) {
+        copy(text, CLEAR_ACCOUNT_AFTER)
+    }
+
+    private fun copy(text: String, after: Long): Boolean {
         val clipboard = clipboard ?: return false
         val fresh = UUID.randomUUID().toString()
         val clip = ClipData.newPlainText(app.getString(R.string.common_tile), text)
@@ -101,7 +109,7 @@ class Copy(private val app: Context, private val scope: CoroutineScope) {
             forget()
             return false
         }
-        clearAt = SystemClock.elapsedRealtime() + CLEAR_AFTER
+        clearAt = SystemClock.elapsedRealtime() + after
         waits.value = true
         timer?.cancel()
         timer = scope.launch(Dispatchers.Main.immediate) {
@@ -145,13 +153,14 @@ class Copy(private val app: Context, private val scope: CoroutineScope) {
 
     private companion object {
         const val CLEAR_AFTER = 30_000L
+        const val CLEAR_ACCOUNT_AFTER = 60_000L
         const val MARK = "io.beebeeb.twofa.copy"
         /** `ClipDescription.EXTRA_IS_SENSITIVE`, which has a name since Android 13 and is read by keyboards before it. */
         const val SENSITIVE = "android.content.extra.IS_SENSITIVE"
     }
 }
 
-/** Keeps the app running until [Copy] has emptied the clipboard, 30 seconds at most. It does nothing else and holds no secret. */
+/** Keeps the app running until [Copy] has emptied the clipboard, a minute at most. It does nothing else and holds no secret. */
 class CopyService : Service() {
     private var follow: Job? = null
     private var newest = 0
@@ -179,7 +188,7 @@ class CopyService : Service() {
         return START_NOT_STICKY
     }
 
-    /** Three minutes are over. Cannot happen in 30 seconds, but Android ends an app that ignores this. */
+    /** Three minutes are over. Cannot happen in a minute, but Android ends an app that ignores this. */
     override fun onTimeout(startId: Int) = stopSelf()
 
     override fun onDestroy() {

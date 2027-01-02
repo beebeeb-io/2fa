@@ -7,10 +7,13 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.fragment.app.FragmentActivity
 import io.beebeeb.kit.ASecureWindow
 import io.beebeeb.kit.BeebeebTheme
+import io.beebeeb.kit.LocalCopier
 import io.beebeeb.twofa.backup.BackupFile
+import io.beebeeb.twofa.widget.WidgetContract
 import kotlinx.coroutines.launch
 
 /** The only window of the app. A FragmentActivity, because Android's question for a fingerprint needs one. */
@@ -24,17 +27,21 @@ class MainActivity : FragmentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         enableEdgeToEdge()
+        app.takeLinks()
         if (savedInstanceState == null) {
             take(intent)
             // Nothing goes on from an earlier time, so a backup that was cut off is given up.
             val parts = application as TwoFactorApp
             parts.scope.launch { BackupFile(parts).drop() }
         }
+        val copy = (application as TwoFactorApp).copy
+        // All that those pages copy is secret, so it is always marked and always cleared.
+        val copier = { _: String, text: String, _: Boolean -> copy.copyForAccount(text) }
         setContent {
             BeebeebTheme {
                 // Counts together with the shared screens that ask for it, so that none of them opens the window up again.
                 ASecureWindow()
-                app.gate.Lock { Pages(app) }
+                CompositionLocalProvider(LocalCopier provides copier) { app.gate.Lock { Pages(app) } }
             }
         }
     }
@@ -56,10 +63,17 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun take(intent: Intent) {
-        // Android repeats the old link when the app is opened from the list of recent apps.
-        if (intent.action != Intent.ACTION_VIEW || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        app.gate.open(intent)
-        // The link holds a token: it does not stay with the activity.
+        // Android repeats the old intent when the app is opened from the list of recent apps.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        when {
+            intent.action == Intent.ACTION_VIEW -> app.gate.open(intent)
+            // A file or pictures from another app: only addresses come in, and nothing is saved without a tap.
+            intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE -> app.takeShared(intent)
+            // "Add a code" on a widget: the add sheet comes up over the list.
+            intent.action == Intent.ACTION_MAIN && intent.getBooleanExtra(WidgetContract.EXTRA_ADD, false) -> app.openAdd = true
+            else -> return
+        }
+        // The link holds a token, and the extra is for this once: neither stays with the activity.
         setIntent(Intent(Intent.ACTION_MAIN))
     }
 }

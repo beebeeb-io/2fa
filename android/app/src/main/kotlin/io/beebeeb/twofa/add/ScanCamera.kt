@@ -1,5 +1,7 @@
 package io.beebeeb.twofa.add
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.util.Size as PixelSize
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
@@ -23,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.zxing.BinaryBitmap
@@ -133,6 +136,25 @@ internal fun rememberScanCamera(allowed: Boolean, onText: (String) -> Unit): Sca
         }
     }
     return scan
+}
+
+/**
+ * Warms up the camera while the sheet of ways to add is open, so that the picture is there as soon as the scanner slides in.
+ * Only when the camera may be used already. It opens no camera, shows no light and asks nothing.
+ */
+@Composable
+internal fun WarmCamera() {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return@LaunchedEffect
+        try {
+            ProcessCameraProvider.awaitInstance(context.applicationContext)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // The scanner says it itself.
+        }
+    }
 }
 
 /** Large enough to read a code on a screen at arm's length. */

@@ -43,6 +43,8 @@ sealed interface Route {
     @Serializable data object ImportDone : Route
     /** Why a file can't be used. Needs [Drafts.failed]. */
     @Serializable data object ImportFailed : Route
+    /** What another app shared is being read. Needs [Drafts.handed]. */
+    @Serializable data object HandedIn : Route
 
     @Serializable data class Details(val id: String) : Route
     @Serializable data class EditCode(val id: String) : Route

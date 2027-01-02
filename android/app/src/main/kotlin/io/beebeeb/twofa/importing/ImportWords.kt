@@ -14,6 +14,11 @@ internal val OtpSource.title: Int
         OtpSource.TWO_FAS -> R.string.import_twofas
         OtpSource.ENTE_AUTH -> R.string.import_ente
         OtpSource.RAIVO -> R.string.import_raivo
+        OtpSource.PROTON_AUTHENTICATOR -> R.string.import_proton
+        OtpSource.BITWARDEN -> R.string.import_bitwarden
+        OtpSource.STRATUM -> R.string.import_stratum
+        OtpSource.AND_OTP -> R.string.import_andotp
+        OtpSource.FREE_OTP -> R.string.import_freeotp
         OtpSource.PLAIN_LINKS -> R.string.import_links
         OtpSource.BEEBEEB_BACKUP -> R.string.import_backup_file
     }
@@ -26,6 +31,11 @@ internal val OtpSource.tile: Pair<String, Int>
         OtpSource.TWO_FAS -> "2" to 6
         OtpSource.ENTE_AUTH -> "E" to 8
         OtpSource.RAIVO -> "R" to 7
+        OtpSource.PROTON_AUTHENTICATOR -> "P" to 4
+        OtpSource.BITWARDEN -> "B" to 1
+        OtpSource.STRATUM -> "S" to 6
+        OtpSource.AND_OTP -> "O" to 2
+        OtpSource.FREE_OTP -> "F" to 7
         OtpSource.PLAIN_LINKS -> "L" to 3
         OtpSource.BEEBEEB_BACKUP -> "B" to 5
     }
@@ -43,9 +53,14 @@ internal val OtpSource.steps: List<Step>
         )
         OtpSource.AEGIS -> listOf(Step(R.string.import_aegis_1), Step(R.string.import_aegis_2), Step(R.string.import_other_phone))
         OtpSource.TWO_FAS -> listOf(Step(R.string.import_twofas_1), Step(R.string.import_twofas_2), Step(R.string.import_other_phone))
-        OtpSource.ENTE_AUTH -> listOf(Step(R.string.import_ente_1), Step(R.string.import_ente_2), Step(R.string.import_other_phone))
+        OtpSource.ENTE_AUTH -> listOf(Step(R.string.import_ente_1), Step(R.string.import_ente_2), Step(R.string.import_other_phone_text))
         OtpSource.RAIVO -> listOf(Step(R.string.import_raivo_1), Step(R.string.import_raivo_2), Step(R.string.import_other_phone))
-        OtpSource.PLAIN_LINKS -> listOf(Step(R.string.import_links_1), Step(R.string.import_other_phone))
+        OtpSource.PROTON_AUTHENTICATOR -> listOf(Step(R.string.import_proton_1), Step(R.string.import_proton_2), Step(R.string.import_other_phone))
+        OtpSource.BITWARDEN -> listOf(Step(R.string.import_bitwarden_1), Step(R.string.import_bitwarden_2), Step(R.string.import_bitwarden_3), Step(R.string.import_other_phone))
+        OtpSource.STRATUM -> listOf(Step(R.string.import_stratum_1), Step(R.string.import_stratum_2), Step(R.string.import_other_phone))
+        OtpSource.AND_OTP -> listOf(Step(R.string.import_andotp_1), Step(R.string.import_andotp_2), Step(R.string.import_other_phone))
+        OtpSource.FREE_OTP -> listOf(Step(R.string.import_freeotp_1), Step(R.string.import_freeotp_2), Step(R.string.import_other_phone))
+        OtpSource.PLAIN_LINKS -> listOf(Step(R.string.import_links_1), Step(R.string.import_other_phone_text))
         OtpSource.BEEBEEB_BACKUP -> emptyList()
     }
 
@@ -55,8 +70,11 @@ internal val OtpSource.password: Int
         OtpSource.AEGIS -> R.string.import_password_aegis
         OtpSource.ENTE_AUTH -> R.string.import_password_ente
         OtpSource.RAIVO -> R.string.import_password_raivo
+        OtpSource.STRATUM -> R.string.import_password_stratum
         OtpSource.BEEBEEB_BACKUP -> R.string.import_password_backup
-        OtpSource.TWO_FAS, OtpSource.GOOGLE_AUTHENTICATOR, OtpSource.PLAIN_LINKS -> R.string.import_password_file
+        OtpSource.BITWARDEN -> R.string.import_password_bitwarden
+        OtpSource.TWO_FAS, OtpSource.GOOGLE_AUTHENTICATOR, OtpSource.PROTON_AUTHENTICATOR,
+        OtpSource.AND_OTP, OtpSource.FREE_OTP, OtpSource.PLAIN_LINKS -> R.string.import_password_file
     }
 
 internal val OtpSkipReason.words: Int

@@ -1,5 +1,6 @@
 package io.beebeeb.twofa.sync
 
+import android.content.Context
 import android.os.SystemClock
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -47,6 +48,7 @@ import uniffi.beebeeb_uniffi.OtpPassStep
  * this phone as soon as that person is not signed in any more, or the switch goes off.
  */
 class PassRunner(
+    private val context: Context,
     private val scope: CoroutineScope,
     private val vault: VaultBox,
     private val settings: PhoneSettings,
@@ -68,6 +70,10 @@ class PassRunner(
     /** When the last good run ended, on the clock that nobody can set. */
     @Volatile
     private var goodAt: Long? = null
+
+    /** Whether the last run that ended got [OtpPassOutcome.UpToDate]. */
+    @Volatile
+    private var lastWasGood = false
 
     /** Call once, when the app has made its parts. */
     fun start() {
@@ -99,6 +105,7 @@ class PassRunner(
     }
 
     private suspend fun whileInFront() = withContext(Dispatchers.Default) {
+        launch { networkBack(context) { launch { run(unlessGood = true) } } }
         while (true) {
             val good = goodAt
             if (good == null || SystemClock.elapsedRealtime() - good >= NOT_AGAIN.inWholeMilliseconds) run()
@@ -106,8 +113,12 @@ class PassRunner(
         }
     }
 
-    /** One time reading, or null when there was none or it was ended. Asked while one is running, it waits and runs once more. */
-    suspend fun run(): OtpPassOutcome? = oneAtATime.withLock {
+    /**
+     * One time reading, or null when there was none or it was ended. Asked while one is running, it waits and runs once more. [unlessGood]: not
+     * when the run before it was good, also when that one only ended while this one waited.
+     */
+    suspend fun run(unlessGood: Boolean = false): OtpPassOutcome? = oneAtATime.withLock {
+        if (unlessGood && lastWasGood) return@withLock null
         if (readerIn(gate().who.value, vault.state.value, settings.values.value) == null) return@withLock null
         running.value = true
         try {
@@ -121,8 +132,12 @@ class PassRunner(
                     currentCoroutineContext().ensureActive()
                     null
                 }
-                if (outcome != null) ended.value = outcome
-                if (outcome is OtpPassOutcome.UpToDate) goodAt = SystemClock.elapsedRealtime()
+                if (outcome != null) {
+                    ended.value = outcome
+                    lastWasGood = outcome is OtpPassOutcome.UpToDate
+                    // Not again this soon only counts after a good reading.
+                    goodAt = if (lastWasGood) SystemClock.elapsedRealtime() else null
+                }
                 outcome
             }
         } finally {
@@ -183,6 +198,7 @@ class PassRunner(
                 // In one piece: the switch can go on again at this very moment, and then the list has to know, and it is read again at once.
                 withContext(NonCancellable) {
                     goodAt = null
+                    lastWasGood = false
                     vault.read { it.forgetPass() }
                     ended.value = null
                     vault.reload()

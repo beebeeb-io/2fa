@@ -46,6 +46,8 @@ internal suspend fun afterSignIn(userId: String, vault: VaultBox, settings: Phon
     // Signing out did not work, or a session that no longer counted was made new: everything is as it was.
     if ((gate.who.value as? Who.SignedIn)?.userId == userId) return
     val forCodes = Questions.signInIsForCodes
+    // Until this sign-in is shown, [Who] still says why nobody was signed in. The account of these codes was deleted: sync went off by itself then.
+    val accountWasGone = (gate.who.value as? Who.SignedOut)?.accountGone == true
     val opened: suspend (VaultState.Open) -> Unit = { state ->
         val sync = state.view.sync
         val before = sync.userId
@@ -62,8 +64,8 @@ internal suspend fun afterSignIn(userId: String, vault: VaultBox, settings: Phon
                         Questions.syncThese.value = true
                         settings.setAskSync(true)
                     }
-                    // Who came for the codes, or had them synced, sees the switch.
-                    forCodes || wasOn -> Questions.openSync.value = true
+                    // Who came for the codes, or had them synced, sees the switch. Also when that account is deleted.
+                    forCodes || wasOn || accountWasGone -> Questions.openSync.value = true
                 }
             }
             sync.on -> Unit

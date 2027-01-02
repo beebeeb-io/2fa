@@ -22,11 +22,12 @@ import io.beebeeb.twofa.R
 import io.beebeeb.twofa.ui.LocalMessages
 
 /** The pages of the help, in their order. */
-enum class HelpTopic { CodeNotAccepted, NewPhone, LostPhone, WhatWeSee }
+enum class HelpTopic { FirstCode, CodeNotAccepted, NewPhone, LostPhone, WhatWeSee }
 
 @get:StringRes
 internal val HelpTopic.title: Int
     get() = when (this) {
+        HelpTopic.FirstCode -> R.string.settings_help_first
         HelpTopic.CodeNotAccepted -> R.string.settings_help_accepted
         HelpTopic.NewPhone -> R.string.settings_help_new
         HelpTopic.LostPhone -> R.string.settings_help_lost
@@ -58,6 +59,26 @@ private class HelpPart(@param:StringRes val head: Int?, @param:StringRes vararg 
 
 private val HelpTopic.parts: List<HelpPart>
     get() = when (this) {
+        HelpTopic.FirstCode -> listOf(
+            HelpPart(null, R.string.settings_help_first_text),
+            HelpPart(
+                R.string.settings_help_first_where_head,
+                R.string.settings_help_first_where_find,
+                R.string.settings_help_first_where_choose,
+            ),
+            HelpPart(R.string.settings_help_first_other_head, R.string.settings_help_first_other),
+            HelpPart(
+                R.string.settings_help_first_same_head,
+                R.string.settings_help_first_same_open,
+                R.string.settings_help_first_same_picture,
+            ),
+            HelpPart(R.string.settings_help_first_nokey_head, R.string.settings_help_first_nokey),
+            HelpPart(
+                R.string.settings_help_first_finish_head,
+                R.string.settings_help_first_finish_digits,
+                R.string.settings_help_first_finish_backup,
+            ),
+        )
         HelpTopic.CodeNotAccepted -> listOf(
             HelpPart(null, R.string.settings_help_accepted_clock, R.string.settings_help_accepted_automatic),
             HelpPart(R.string.settings_help_accepted_fresh_head, R.string.settings_help_accepted_fresh),

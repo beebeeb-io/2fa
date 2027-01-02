@@ -24,6 +24,7 @@ import io.beebeeb.account.FirstStart
 import io.beebeeb.account.FirstStartResult
 import io.beebeeb.account.LockResult
 import io.beebeeb.account.LockSettings
+import io.beebeeb.account.SignedOutNotice
 import io.beebeeb.account.backend.AccountKitError
 import io.beebeeb.account.backend.Codes
 import io.beebeeb.twofa.BuildConfig
@@ -44,8 +45,11 @@ import uniffi.beebeeb_uniffi.MasterKeyHandle
 /** Who is signed in. The app works the same for all of them; only sync needs somebody. */
 sealed interface Who {
     data object Loading : Who
-    /** [byChoice]: nothing ended the session but the person, or there never was one. */
-    data class SignedOut(val byChoice: Boolean) : Who
+    /**
+     * [byChoice]: nothing ended the session but the person, or there never was one. [accountGone]: the server says the account is deleted;
+     * a date of a planned deletion that passed does not count, then the account still is there.
+     */
+    data class SignedOut(val byChoice: Boolean, val accountGone: Boolean = false) : Who
     data class SignedIn(val userId: String, val email: String, val name: String?) : Who
 }
 
@@ -238,15 +242,19 @@ class AccountGate(
 
     /**
      * The shared proof for what the server wants proved: the password of the account or a passkey. Draws itself over the screen. [onToken] gets
-     * the single-use token for the one request that follows at once.
+     * the single-use token for the one request that follows at once. [again]: the page is shown once more, because the first token was not
+     * taken; see [BeebeebConfirm].
      */
     @Composable
-    fun Confirm(title: String, onToken: (String) -> Unit, onCancel: () -> Unit) =
-        BeebeebConfirm(account, title = title, onConfirmed = onToken, onCancel = onCancel)
+    fun Confirm(title: String, onToken: (String) -> Unit, onCancel: () -> Unit, again: Boolean = false) =
+        BeebeebConfirm(account, title = title, onConfirmed = onToken, onCancel = onCancel, again = again)
 
     private fun personIn(state: AccountState): Who = when (state) {
         AccountState.Loading -> Who.Loading
-        is AccountState.SignedOut -> Who.SignedOut(byChoice = state.notice == null)
+        is AccountState.SignedOut -> Who.SignedOut(
+            byChoice = state.notice == null,
+            accountGone = state.notice == SignedOutNotice.AccountDeleted,
+        )
         is AccountState.SignedIn -> Who.SignedIn(state.profile.userId, state.profile.email, state.profile.name)
     }
 
